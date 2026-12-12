@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 22 of 48 done, 1 claimed.
+**Progress:** 23 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -57,7 +57,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04, 37 | done | copilot |
 | 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04, 37 | done | copilot |
 | 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04, 37 | done | copilot |
-| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04, 37 | claimed | shaikh-dotcom |
+| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04, 37 | done | shaikh-dotcom |
 | 07b | [GateRail motion](docs/patches/07b.md) | S | 07a, 37 | ready |  |
 | 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15, 37 | ready |  |
 | 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34, 37 | ready |  |
@@ -69,7 +69,7 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15, 37 | blocked |  |
+| 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15, 37 | ready |  |
 
 ## Wave 6
 

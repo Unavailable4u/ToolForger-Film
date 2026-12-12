@@ -53,7 +53,7 @@ try {
   process.exit(1);
 }
 
-const { SCENES, SCENE_ORDER, PARTS, PART_ORDER, TOTAL, STAGE, FPS, sceneAt } = timeline;
+const { SCENES, SCENE_ORDER, PARTS, PART_ORDER, TOTAL, STAGE, FPS, sceneAt, partAt } = timeline;
 const { CAMERA_LIMITS } = cameraCfg;
 const { focusRect } = focus;
 const { getCameraState, worldToStage } = cameraFx;
@@ -167,6 +167,13 @@ for (let n = 1; n < TOTAL; n++) {
 
 const deskVisible = (n) => !HIDDEN_SCENES.has(scenesOf(n)) && deskRevealAt(n).mounted !== false;
 
+const unitOf = (n) => (partAt(n) ?? sceneAt(n)).id;
+const builtUnits = new Set();
+for (const k of camera) builtUnits.add(unitOf(k.frame));
+for (const w of cursor) builtUnits.add(unitOf(w.frame));
+const isBuilt = (n) => builtUnits.has(unitOf(n));
+const holdable = (n) => deskVisible(n) && isBuilt(n);
+
 const stats = new Map(
   SCENE_ORDER.map((id) => [id, { kfs: 0, cur: 0, panMax: 0, panAt: SCENES[id].start, zoomMax: 0, moveMin: Infinity, stillMax: 0, found: 0 }]),
 );
@@ -265,9 +272,9 @@ for (let n = 1; n < TOTAL; n++) {
 }
 
 for (let n = 1; n < TOTAL; n++) {
-  if (!(deskVisible(n) && !moving[n])) continue;
+  if (!(holdable(n) && !moving[n])) continue;
   let end = n;
-  while (end + 1 < TOTAL && deskVisible(end + 1) && !moving[end + 1]) end += 1;
+  while (end + 1 < TOTAL && holdable(end + 1) && !moving[end + 1]) end += 1;
   const len = end - n + 1;
   const st = stats.get(scenesOf(n));
   if (st) st.stillMax = Math.max(st.stillMax, len);
@@ -326,7 +333,7 @@ const rows = SCENE_ORDER.map((id) => {
     st.panMax > 0 ? `${f1(st.panMax)} @f${st.panAt}` : "-",
     st.kfs > 0 ? f2(st.zoomMax) : "-",
     Number.isFinite(st.moveMin) ? String(st.moveMin) : "-",
-    hidden ? "hidden" : String(st.stillMax),
+    hidden ? "hidden" : st.kfs === 0 && st.cur === 0 ? "unbuilt" : String(st.stillMax),
     String(st.found),
   ];
 });

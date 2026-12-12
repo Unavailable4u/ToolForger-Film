@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 16 of 47 done, 0 claimed.
+**Progress:** 18 of 47 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -40,8 +40,8 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | ready |  |
-| 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | ready |  |
+| 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | done |  |
+| 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | done |  |
 | 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15 | ready |  |
 | 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34 | ready |  |
 | 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34 | ready |  |
@@ -52,12 +52,12 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04 | blocked |  |
-| 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04 | blocked |  |
-| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04 | blocked |  |
-| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04 | blocked |  |
-| 07b | [GateRail motion](docs/patches/07b.md) | S | 07a | blocked |  |
-| 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34 | blocked |  |
+| 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04 | ready |  |
+| 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04 | ready |  |
+| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04 | ready |  |
+| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04 | ready |  |
+| 07b | [GateRail motion](docs/patches/07b.md) | S | 07a | ready |  |
+| 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34 | ready |  |
 
 ## Wave 4
 

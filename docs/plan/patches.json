@@ -144,14 +144,16 @@
       "owns": [
         "src/ui/pages/RegistryPage.tsx",
         "src/ui/pages/ApprovalsPage.tsx",
+        "src/ui/pages/ApprovalDetailPage.tsx",
+        "src/ui/pages/ToolPage.tsx",
         "src/ui/pages/rows.ts",
         "src/dev/DevRegistry.tsx",
         "docs/notes/05a.md"
       ],
-      "body": "GOAL: the two pages the forge story lives on. Props in, pixels out.\n\nCREATE\n- src/ui/pages/rows.ts: view-model types `RegistryRow { name, version, status: ToolStatus, kind, summary?, calls? }`, `ApprovalRow { id, tool, version, status }`.\n- src/ui/pages/RegistryPage.tsx: `RegistryPage({ rows, selected?, revealed?, emptyNote? })` port of `viewTools()`: a card with a Table: Tool, Version, Status (StatusChip), Kind (tool or software), Calls. A row can appear by `revealed` count (0..rows.length, fractional = the last row fades in); the `selected` row gets the accent outline. Empty state text comes from a prop.\n- src/ui/pages/ApprovalsPage.tsx: `ApprovalsPage({ rows, emptyText })` port of `viewApprovals()`. Approval requests (G7) exist only for tools that ask for network or secrets. No recorded tool does, so in the film this page is empty and shows the dashboard's own words, \"No approval requests.\". Never draw a request that was not recorded. Promotion happens on the version page (patch 05b).\n- src/dev/DevRegistry.tsx: `DEV_REGISTRY_FRAMES = 120`: three rows from evidence (sqlite_query, csv_totals, blackjack_session), then the empty Approvals page from frame 60. Keep exports.\n\nCheck against the real page at 2x: column widths, row height, chip sizes.",
+      "body": "GOAL: the two pages the forge story lives on. Props in, pixels out.\n\nCREATE\n- src/ui/pages/rows.ts: view-model types for registry rows (`name`, `kind`, active version, version/status counts, success and description where measured), version lineage, and approval rows (`id`, tool, version, status, requested permissions, created/decision metadata). Missing measurements stay absent.\n- src/ui/pages/RegistryPage.tsx: `RegistryPage({ rows, selected?, revealed?, emptyNote? })` ports the Registry flow band and table (tool, kind, active version, version counts, success and description), with static search/status controls only when the script calls for them. The flow band and rows derive only from evidence; reveal and selection remain frame-driven.\n- src/ui/pages/ToolPage.tsx: `ToolPage({ model })` ports `viewTool()`: active version, version table, and lineage, with only recorded version metadata.\n- src/ui/pages/ApprovalsPage.tsx: `ApprovalsPage({ rows, emptyText })` ports `viewApprovals()`, including waiting/approved/denied counts and the requests table. No approval was recorded, so the film shows the dashboard text, \"No approval requests.\".\n- src/ui/pages/ApprovalDetailPage.tsx: `ApprovalDetailPage({ model })` ports `viewApproval()`: permission changes, description flags, configured brokers, live-example note, skipped gates, plan, limits and decision state. Render only fields present in evidence; any decision remains a labelled human action.\n- src/dev/DevRegistry.tsx: `DEV_REGISTRY_FRAMES = 120`: evidence-backed Registry at frames 0-39, a selected Tool detail at 40-79, then the empty Approvals page at 80-119. Keep exports.\n\nCheck against the real pages at 2x: flow band, table columns, row height, status counts and lineage. Never synthesize approval requests.",
       "story": "",
       "refs": [
-        "src/toolforge/dashboard/static/app.js (viewTools, viewApprovals)",
+        "src/toolforge/dashboard/static/app.js (viewTools, viewTool, viewApprovals, viewApproval)",
         "src/toolforge/dashboard/static/style.css"
       ],
       "bible": [
@@ -162,7 +164,9 @@
       "checks": [
         "npm run typecheck",
         "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-0.png --frame=0",
-        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-100.png --frame=100"
+        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-100.png --frame=100",
+        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-45.png --frame=45",
+        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-90.png --frame=90"
       ],
       "note": "",
       "phase": "building blocks"

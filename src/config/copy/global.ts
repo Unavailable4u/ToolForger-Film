@@ -5,5 +5,5 @@ export const globalCopy = {
   estimated: "estimated",
   notMeasured: "not measured",
   g5Skipped: "G5 did not run in this recording",
-  repo: "github.com/Unavailable4u/toolforge",
+  repo: "github.com/Unavailable4u/Tool-Forge",
 } as const;

@@ -1,6 +1,6 @@
 # ToolForge film
 
-A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https://github.com/Unavailable4u/toolforge): 1920×1080, 30 fps, 5100 frames (170 s). Everything on screen is drawn by code from a recorded ToolForge run.
+A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https://github.com/Unavailable4u/Tool-Forge): 1920×1080, 30 fps, 5100 frames (170 s). Everything on screen is drawn by code from a recorded ToolForge run.
 
 **State: starter repository.** The engine, the evidence, the contracts and the plan are here. The scenes, pages, graphics, sound and render tooling are built by the 46 patches in [LEDGER.md](LEDGER.md). Until then the film renders as an empty desk on the stage background.
 
@@ -9,7 +9,7 @@ A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https:
 Node 20 or newer.
 
 ```bash
-git clone https://github.com/Unavailable4u/toolforge ../toolforge
+git clone https://github.com/Unavailable4u/Tool-Forge ../toolforge
 npm ci
 npm run typecheck
 npm run evidence:check

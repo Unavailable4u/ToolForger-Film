@@ -43,7 +43,7 @@ const must = (rel) => {
   if (!fs.existsSync(p))
     fail(
       `${rel} is missing in ${opts.repo}`,
-      "clone https://github.com/Unavailable4u/toolforge next to this folder, or pass --repo <path>",
+      "clone https://github.com/Unavailable4u/Tool-Forge next to this folder, or pass --repo <path>",
     );
   return p;
 };

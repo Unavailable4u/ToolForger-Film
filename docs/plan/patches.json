@@ -1,0 +1,1467 @@
+{
+  "schema": 1,
+  "patches": [
+    {
+      "id": "00",
+      "title": "Starter repo: engine, evidence, contracts, plan",
+      "size": "L",
+      "needs": [],
+      "owns": [],
+      "body": "",
+      "story": "",
+      "refs": [],
+      "bible": [],
+      "checks": [
+        "npm run typecheck",
+        "npm run evidence:check"
+      ],
+      "note": "",
+      "phase": "base"
+    },
+    {
+      "id": "01",
+      "title": "Brand: Mark, gate glyphs, asset check",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/ui/Mark.tsx",
+        "src/ui/GateGlyph.tsx",
+        "src/ui/Wordmark.tsx",
+        "src/dev/DevBrand.tsx",
+        "scripts/check-assets.mjs",
+        "public/brand/mark.svg",
+        "docs/notes/01.md"
+      ],
+      "body": "GOAL: the ToolForge mark, one glyph per gate, and the asset checker. Everything else in the film that shows the brand imports these.\n\nCREATE\n- src/ui/Mark.tsx: `Mark({ size, glow? })`. The mark is the exact SVG from the dashboard header (rounded square, inner square outline, diamond outline, centre dot), copied from `index.html`. Do not redraw it. On the film's dark theme the tile is `theme.accent` and the strokes are `theme.paper`. `glow` adds a soft accent halo (static, no animation).\n- src/ui/Wordmark.tsx: `Wordmark({ size, mark? })`: \"ToolForge\" in CMU Serif 700, mark optional on the left. Used by S1 and S9 and by the dashboard header at small size.\n- src/ui/GateGlyph.tsx: `GateGlyph({ gate, size, color? })` for GateId G1..G7. Simple 24 px line glyphs, 1.6 px stroke, one idea each: G1 a page with a magnifier (static check), G2 a stacked box (build), G3 a check inside a bracket (self-tests), G4 a zig-zag arrow into a box (schema fuzz), G5 two opposed chevrons (challenger), G6 a box with a closed latch (containment), G7 a hand/stamp mark (approval). They must read at 18 px.\n- public/brand/mark.svg: the same mark as a standalone file (used by the cover and favicon in patch 33).\n- scripts/check-assets.mjs: replaces the stub. Verifies every file `src/lib/fonts.ts` references exists in public/fonts, every `staticFile(\"...\")` string literal found under src/ resolves to a file in public/, and that public/brand/mark.svg exists. Exit 1 with a `Fix:` line per problem. Node only, no dependencies.\n- src/dev/DevBrand.tsx: replaces the stub. Export `DEV_BRAND_FRAMES = 60`. Shows the mark at 24, 48, 160 px, the wordmark, and the seven glyphs at 18, 24 and 48 px on the paper colour, in a clean grid. Keep the export names `DevBrand` and `DEV_BRAND_FRAMES`.\n\nNOT IN THIS PATCH: the cover image, the favicon, any scene.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/index.html"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run assets",
+        "npx remotion still src/index.ts DevBrand out/stills/DevBrand-0.png --frame=0"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "02",
+      "title": "Dashboard kit and GateStrip",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/ui/kit.tsx",
+        "src/ui/GateStrip.tsx",
+        "src/ui/StatusChip.tsx",
+        "src/dev/DevKit.tsx",
+        "docs/notes/02.md"
+      ],
+      "body": "GOAL: the dumb, props-in pixels-out primitives of the ToolForge dashboard, translated from `style.css` (midnight theme tokens only) to inline styles with `theme` constants. The film has no CSS files and no class names.\n\nCREATE\n- src/ui/kit.tsx exports: `Chip({ tone, children })` (tones mute | ok | bad | warn | info; `bad` uses `hatch()`), `Card({ title?, children, pad? })`, `Btn({ kind, children, pressed? })` (primary | ghost | danger, `pressed` is a boolean prop), `Meter({ value, tone })`, `Table({ head, rows, widths, dense? })` (the dashboard's `table()` helper), `Mono({ children })`, `KV({ k, v })`, `Pill({ children })`, `Spinner({ progress })` (rotation from a 0..1 prop, never time), `Sparkline` is NOT needed.\n- src/ui/StatusChip.tsx: `StatusChip({ status })` for ToolStatus (`verifying`, `verified_basic`, `active`, `rejected`, plus whatever other statuses `src/data/types.ts` lists). verifying = info, verified_basic = warn (amber: waiting for a human), active = ok, rejected = bad with hatch. Label text is the status string with underscores replaced by spaces, in small caps.\n- src/ui/GateStrip.tsx: `GateStrip({ states, active?, compact?, labels? })` where `states` is `Record<GateId, GateState>`. G7 (approval) applies only to tools that ask for network or secrets; no recorded tool does, so its cell reads \"not needed\" and is muted, never passed. Port of `gateStrip()` from viz.js: seven cells in a row with the glyph, the id and the short name (from `gateInfo`, passed in `labels`, never hard-typed). Cell tone by state: passed = ok, failed = bad+hatch, running = info with a pulse driven by the `active` prop (0..1), skipped = amber outline with a dashed border and the word \"skipped\", pending/not-run = muted. A skipped G5 must be visibly different from a passed one at 1x and at 2x zoom. Patch 01 (GateGlyph) is not a dependency: draw the gate id as text in a small circle.\n- src/dev/DevKit.tsx: `DEV_KIT_FRAMES = 60`; every primitive in every tone, GateStrip in six states: all pending, G1 running, G1-G4 passed G5 skipped G6 running, final G1-G4 and G6 passed, G5 skipped, G7 not needed, G1 failed rest not-run, G6 failed. Keep the exports `DevKit`, `DEV_KIT_FRAMES`.\n\nTone tables go at the top of kit.tsx as `const TONES`; reuse `theme.ok`, `theme.bad`, `theme.warn`, `theme.info`; add no new colours.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/style.css",
+        "src/toolforge/dashboard/static/viz.js"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevKit out/stills/DevKit-0.png --frame=0"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "03",
+      "title": "Terminal window, view and line formatter",
+      "size": "L",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/ui/terminal/TerminalWindow.tsx",
+        "src/ui/terminal/TerminalView.tsx",
+        "src/ui/terminal/format.ts",
+        "src/ui/terminal/types.ts",
+        "src/dev/DevTerminal.tsx",
+        "docs/notes/03.md"
+      ],
+      "body": "GOAL: the left window of the desk. It is NOT a screen recording and never claims to be: it renders the recorded agent calls and ledger events as terminal text and carries the badge from `globalCopy.renderedBadge`.\n\nCREATE\n- src/ui/terminal/types.ts: `TermKind = \"prompt\" | \"agent\" | \"tool\" | \"result\" | \"info\" | \"warn\" | \"error\" | \"human\" | \"blank\"`; `TermRun = { text: string; tone?: \"ink\" | \"dim\" | \"accent\" | \"ok\" | \"bad\" | \"warn\" | \"info\"; bold?: boolean }`; `TermLine = { id: string; kind: TermKind; runs: TermRun[]; at?: number }` (`at` = recording seconds, optional).\n- src/ui/terminal/TerminalWindow.tsx: `TerminalWindow({ title, badge, children })` fills the TERMINAL rect size from `src/config/layout.ts` (664x852 logical, title bar 40, 14 px radius, three muted window dots, title in mono, badge on the right as a small amber-outlined chip). Inner area padding `TERMINAL_PARTS.pad`.\n- src/ui/terminal/TerminalView.tsx: `TerminalView({ lines, cursor, scroll, typing? })`. Monospace (`fonts.mono`), 14 px, line height 20, at most `TERMINAL_PARTS.cols` columns (84): long runs hard-wrap on the column count. `lines` is the full list visible at this frame (the state patch decides what is visible); `scroll` is a fractional line offset the state patch computes (the view translates by `-scroll * 20`); `typing` is `{ lineId, chars }` to show a partially typed last line with a block caret (`cursor` 0|1 blink value passed in, never computed from time here). Bottom of the view is fade-masked with a plain gradient overlay (no backdrop-filter).\n- src/ui/terminal/format.ts: pure functions. `formatPrompt(text)`, `formatCall(call: AgentCall, turn: ScriptedTurn): TermLine[]` (the turn at the same index as the call holds the text and arguments; agent request: the scripted turn's visible text, one line per tool call with `name(args)` truncated to 84 columns), `formatEvent(ev: LedgerEvent): TermLine[]` (a ledger event rendered as one or two lines: `[t] kind subject`), `wrap(text, cols)`. Colour rules: human/operator lines amber, errors vermilion, gate pass green-ish `ok`, skipped amber, tool output dim. Never print a value that is not in its argument.\n- src/dev/DevTerminal.tsx: `DEV_TERMINAL_FRAMES = 150`; renders a window with 40 lines built from the real evidence through `formatCall`/`formatEvent` (Act 1 first 12 calls/events), scrolled so the last line is at the bottom, plus a typing demo on frame 60+ (chars from frame). Keep exports `DevTerminal`, `DEV_TERMINAL_FRAMES`.\n\nRULES THAT BITE HERE\n- The terminal shows scripted agent text as \"agent\" lines tagged with a dim prefix; the first time anything agent-like appears the state patch adds `globalCopy.scriptedAgent`. This patch only has to make a `badge` and a `note` line style available.\n- Hostile tool source code is never present in evidence; do not add a way to display it.\n- Gate `summary` text does not exist in the recording; the formatter prints gate id, name and outcome only.",
+      "story": "",
+      "refs": [
+        "demo/recordings/main/transcript.json (shape only)",
+        "docs/DEMO_SCRIPT.md"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevTerminal out/stills/DevTerminal-30.png --frame=30",
+        "npx remotion still src/index.ts DevTerminal out/stills/DevTerminal-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "04",
+      "title": "Dashboard shell: window, header, live page",
+      "size": "M",
+      "needs": [
+        "01",
+        "02"
+      ],
+      "owns": [
+        "src/ui/dash/DashWindow.tsx",
+        "src/ui/dash/DashHeader.tsx",
+        "src/ui/pages/LivePage.tsx",
+        "src/ui/pages/NotFoundPage.tsx",
+        "src/dev/DevDash.tsx",
+        "docs/notes/04.md"
+      ],
+      "body": "GOAL: the right window of the desk: window frame, header with the seven-link nav, the accent hairline, and a main slot. Pages come from patches 05a to 06b.\n\nCREATE\n- src/ui/dash/DashHeader.tsx: `DashHeader({ route, highlight?, version })`. Mark + \"ToolForge\" wordmark at small size on the left; the seven nav links from `DASH_NAV` (labels come from there); the active link has the accent underline; `highlight` (0..1) is a hover tint on the link at index `hoverIndex` (add that prop) so the cursor can hover before clicking. Right cluster: theme toggle icon (static) and the version string from `evidence.meta` passed in as a prop. Height `DASH_PARTS.headerH`, then a `DASH_PARTS.hairlineH` accent hairline.\n- src/ui/dash/DashWindow.tsx: `DashWindow({ route, hoverIndex?, hoverAmount?, version, children })` sized as the DASH rect, 14 px radius, panel shadow, main slot scrollable only by prop `scrollY` (translate, no overflow scroll). Padding `DASH_PARTS.pad`.\n- src/ui/pages/LivePage.tsx: `LivePage({ rows })` a plain \"Live\" feed (time, kind, subject) for the nav item. The film may never navigate to it, but the page must exist and look right.\n- src/ui/pages/NotFoundPage.tsx: `NotFoundPage({ route })` used by the dashboard state patch for routes that are not built.\n- src/dev/DevDash.tsx: `DEV_DASH_FRAMES = 120`; shows the shell with every route highlighted in turn (frame / 15) and a placeholder body; `Version` route shows no nav underline. Keep exports `DevDash`, `DEV_DASH_FRAMES`.\n\nThe route id `registry` maps to the dashboard URL `#/tools`; the film uses `registry`. Document nothing about URLs on screen.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/index.html",
+        "src/toolforge/dashboard/static/style.css",
+        "src/toolforge/dashboard/static/app.js"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevDash out/stills/DevDash-0.png --frame=0",
+        "npx remotion still src/index.ts DevDash out/stills/DevDash-45.png --frame=45"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "05a",
+      "title": "Registry and Approvals pages",
+      "size": "M",
+      "needs": [
+        "02",
+        "04"
+      ],
+      "owns": [
+        "src/ui/pages/RegistryPage.tsx",
+        "src/ui/pages/ApprovalsPage.tsx",
+        "src/ui/pages/rows.ts",
+        "src/dev/DevRegistry.tsx",
+        "docs/notes/05a.md"
+      ],
+      "body": "GOAL: the two pages the forge story lives on. Props in, pixels out.\n\nCREATE\n- src/ui/pages/rows.ts: view-model types `RegistryRow { name, version, status: ToolStatus, kind, summary?, calls? }`, `ApprovalRow { id, tool, version, status }`.\n- src/ui/pages/RegistryPage.tsx: `RegistryPage({ rows, selected?, revealed?, emptyNote? })` port of `viewTools()`: a card with a Table: Tool, Version, Status (StatusChip), Kind (tool or software), Calls. A row can appear by `revealed` count (0..rows.length, fractional = the last row fades in); the `selected` row gets the accent outline. Empty state text comes from a prop.\n- src/ui/pages/ApprovalsPage.tsx: `ApprovalsPage({ rows, emptyText })` port of `viewApprovals()`. Approval requests (G7) exist only for tools that ask for network or secrets. No recorded tool does, so in the film this page is empty and shows the dashboard's own words, \"No approval requests.\". Never draw a request that was not recorded. Promotion happens on the version page (patch 05b).\n- src/dev/DevRegistry.tsx: `DEV_REGISTRY_FRAMES = 120`: three rows from evidence (sqlite_query, csv_totals, blackjack_session), then the empty Approvals page from frame 60. Keep exports.\n\nCheck against the real page at 2x: column widths, row height, chip sizes.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/app.js (viewTools, viewApprovals)",
+        "src/toolforge/dashboard/static/style.css"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-0.png --frame=0",
+        "npx remotion still src/index.ts DevRegistry out/stills/DevRegistry-100.png --frame=100"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "05b",
+      "title": "Version page and Blast panel",
+      "size": "L",
+      "needs": [
+        "02",
+        "04"
+      ],
+      "owns": [
+        "src/ui/pages/VersionPage.tsx",
+        "src/ui/pages/BlastPanel.tsx",
+        "src/ui/pages/PermList.tsx",
+        "src/ui/pages/PhaseBar.tsx",
+        "src/dev/DevVersion.tsx",
+        "docs/notes/05b.md"
+      ],
+      "body": "GOAL: the tool-version page, the most information-dense screen: header, gate strip, run table, permissions, containment report. It is the page the camera spends the most time on during S2b, S2c and S4.\n\nCREATE\n- src/ui/pages/PermList.tsx: port of `permList()`.\n- src/ui/pages/PhaseBar.tsx: port of `phaseBar()` (stacked bar of phase durations, widths from props).\n- src/ui/pages/BlastPanel.tsx: `BlastPanel({ report, reveal })`: the containment report for G6: planted decoys, decoy events, egress (\"not applicable (no network)\" when the evidence says so), file/process counts. `report` is a view-model with every field optional; a missing value renders the words from `globalCopy.notMeasured`, never 0. `reveal` 0..1 reveals the rows one by one. A failed containment (decoy events > 0) shows vermilion hatching, a pass shows ok.\n- src/ui/pages/VersionPage.tsx: `VersionPage({ model })` where `model` is `{ name, version, status, gates: Record<GateId, GateState>, activeGate?: GateId, gateProgress?: number, tests?: {...}, perms?, blast?, runs?, operator?: { pressed: boolean; done: boolean }, source?: { path: string; lines: string[] } }`. Uses `GateStrip`, `StatusChip`, `PermList`, `BlastPanel`, a run table. The `operator` section is the dashboard's action box, titled \"Promote to active\", with a reason field left empty and a `Promote` button that carries `data-anchor=\"btn:promote\"`; it is a human step, amber until done, labelled with `globalCopy.scriptedOperator`. Each section is hidden until its data prop exists, so the state patch can reveal progressively.\n- src/dev/DevVersion.tsx: `DEV_VERSION_FRAMES = 150`; sqlite_query going G1 running -> G4 passed -> G5 skipped -> G6 -> verified_basic -> active (frame / 20 steps), and a second panel state: expense_totals_quiet failing G6 with `decoys_planted` 6 and `decoy_events` 3 from evidence. Keep exports.\n\nHONESTY: the status after the gates is `verified_basic`, never \"fully verified\". \"Active\" appears only after a human decision. G5 is \"skipped\" with the line `globalCopy.g5Skipped`.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/app.js (viewVersion, permList, phaseBar)",
+        "src/toolforge/dashboard/static/viz.js (gateStrip, blastRadius)",
+        "src/toolforge/dashboard/static/style.css"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevVersion out/stills/DevVersion-30.png --frame=30",
+        "npx remotion still src/index.ts DevVersion out/stills/DevVersion-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "06a",
+      "title": "Sessions and Wanted pages",
+      "size": "M",
+      "needs": [
+        "02",
+        "04"
+      ],
+      "owns": [
+        "src/ui/pages/SessionsPage.tsx",
+        "src/ui/pages/WantedPage.tsx",
+        "src/ui/pages/SessionTimeline.tsx",
+        "src/dev/DevSessions.tsx",
+        "docs/notes/06a.md"
+      ],
+      "body": "GOAL: the session page for the blackjack story (S5) and the Wanted list.\n\nCREATE\n- src/ui/pages/SessionTimeline.tsx: `SessionTimeline({ steps, current, rewindTo?, reveal })`: horizontal rail of numbered steps; a rewind draws an arrow from the current step back to `rewindTo` and dims the discarded steps; snapshot ticks under the steps with the recorded snapshot size (16 KB in the recording) from props.\n- src/ui/pages/SessionsPage.tsx: `SessionsPage({ rows, selected?, detail? })` port of `viewSessions()`: sessions table (id, tool, state open/closed, steps) and a detail card with the SessionTimeline, the audit result when closed.\n- src/ui/pages/WantedPage.tsx: `WantedPage({ rows })` port of `viewWanted()`: tools agents asked for and did not find. Empty state is allowed and common.\n- src/dev/DevSessions.tsx: `DEV_SESSIONS_FRAMES = 150`: blackjack_session opening, steps 1..2, rewind to 1, re-step, close (frame / 20). Keep exports.\n\nA session is a tool that keeps state between calls inside one sandbox, with snapshots; say \"session\", \"step\", \"rewind\", \"close\". Do not invent game rules or card values on screen: only what evidence contains.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/app.js (viewSessions, viewWanted)",
+        "src/toolforge/dashboard/static/style.css"
+      ],
+      "bible": [
+        "02-look",
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevSessions out/stills/DevSessions-0.png --frame=0",
+        "npx remotion still src/index.ts DevSessions out/stills/DevSessions-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "06b",
+      "title": "Attack Lab and Benchmark pages",
+      "size": "M",
+      "needs": [
+        "02",
+        "04"
+      ],
+      "owns": [
+        "src/ui/pages/AttackLabPage.tsx",
+        "src/ui/pages/BenchmarkPage.tsx",
+        "src/ui/pages/Intervals.tsx",
+        "src/dev/DevAttackLab.tsx",
+        "docs/notes/06b.md"
+      ],
+      "body": "GOAL: the two measurement pages. In the recording their RESULTS are null: \"not measured\". The pages must show that truthfully.\n\nCREATE\n- src/ui/pages/Intervals.tsx: port of `intervals()` / `intervalPlot()` with Wilson intervals from props; renders only when counts are provided, otherwise a dashed empty plot labelled \"not measured\".\n- src/ui/pages/AttackLabPage.tsx: `AttackLabPage({ attacks, results?, highlight? })`: the catalogue of 32 attacks (id, family, short name) as a dense two-column list, a containment row, and a results card that is replaced by the text from `globalCopy.notMeasured` when `results` is null. `highlight` marks attack ids.\n- src/ui/pages/BenchmarkPage.tsx: `BenchmarkPage({ doc })` port of `benchView()`: if the document has no numbers, the \"not measured\" state with the repo's own wording from the evidence (do not paraphrase `limits`).\n- src/dev/DevAttackLab.tsx: `DEV_ATTACK_LAB_FRAMES = 120`: attack page with the real catalogue (frame 0), benchmark page not measured (frame 60+). Keep exports.\n\nNever draw a bar, rate or percentage that is not in the evidence. A \"not measured\" card is the correct picture, not a gap to fill.",
+      "story": "",
+      "refs": [
+        "src/toolforge/dashboard/static/app.js (attackView, benchView, resultView, containmentRow)",
+        "src/toolforge/dashboard/static/viz.js (wilson, intervalPlot)",
+        "docs/ATTACKS.md"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevAttackLab out/stills/DevAttackLab-0.png --frame=0",
+        "npx remotion still src/index.ts DevAttackLab out/stills/DevAttackLab-90.png --frame=90"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "07a",
+      "title": "GateRail (static)",
+      "size": "S",
+      "needs": [
+        "01"
+      ],
+      "owns": [
+        "src/gfx/GateRail.tsx",
+        "src/gfx/GateNode.tsx",
+        "docs/notes/07a.md"
+      ],
+      "body": "GOAL: the big stage-space gate rail used by the explainer parts (S2b, S2c, S4). This patch is the static drawing; patch 07b adds motion.\n\nCREATE\n- src/gfx/GateNode.tsx: `GateNode({ gate, state, x, y, size, label? })`: a circular or rounded node with the gate glyph, id and name; look by GateState exactly as in `GateStrip` (skipped = amber dashed, failed = bad hatch, G7 = muted \"not needed\").\n- src/gfx/GateRail.tsx: `GateRail({ states, x, y, w, active?, from?, to?, packet?: number })`: seven nodes on a horizontal rail with connecting lines; the rail segment up to the last decided gate is solid, the rest dashed. `packet` (0..7) draws a small square (the \"package\") sitting at that position on the rail. Exports `gateX(i, w)`.\n- It is positioned in STAGE coordinates (1920x1080), not desk coordinates. It has no dependency on the desk.\n- Export `GateRailSample` (a ready-made `states` object) from GateRail.tsx; patch 07b's dev compositions use it.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "02-look",
+        "03-layout"
+      ],
+      "checks": [
+        "npm run typecheck"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "07b",
+      "title": "GateRail motion",
+      "size": "S",
+      "needs": [
+        "07a"
+      ],
+      "owns": [
+        "src/gfx/GateRailMotion.tsx",
+        "src/gfx/gateMotion.ts",
+        "src/dev/DevGateRail.tsx",
+        "src/dev/DevGateRailMotion.tsx",
+        "docs/notes/07b.md"
+      ],
+      "body": "GOAL: time-driven behaviour of the rail, as pure functions of frame, so scenes only give timestamps.\n\nCREATE\n- src/gfx/gateMotion.ts: `gateTimeline(frame, steps: { gate: GateId; at: number; outcome: \"passed\" | \"failed\" | \"skipped\" }[], opts?)` returns `{ states: Record<GateId, GateState>, active: GateId | null, packet: number, pulse: number }`. A gate is `running` for 24 frames before its `at`, then settles with a spring. `skipped` settles with a short amber \"no run\" flash, not a pass. Failed stops the packet and sets all later gates to `not-run`.\n- src/gfx/GateRailMotion.tsx: `GateRailMotion({ frame, steps, x, y, w })` = `GateRail` driven by `gateTimeline`.\n- src/dev/DevGateRail.tsx (`DEV_GATE_RAIL_FRAMES = 240`) shows the sqlite_query run, and src/dev/DevGateRailMotion.tsx (`DEV_GATE_RAIL_MOTION_FRAMES = 240`) shows a failing run at G1 and a G6 failure side by side. Keep exports.\n- Use only src/lib/spring.ts and ease.ts. No time sources.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "02-look"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevGateRail out/stills/DevGateRail-60.png --frame=60",
+        "npx remotion still src/index.ts DevGateRail out/stills/DevGateRail-200.png --frame=200",
+        "npx remotion still src/index.ts DevGateRailMotion out/stills/DevGateRailMotion-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "08a",
+      "title": "SandboxBox",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/SandboxBox.tsx",
+        "src/dev/DevSandbox.tsx",
+        "docs/notes/08a.md"
+      ],
+      "body": "GOAL: the stage-space picture of \"a fresh MiniLocker sandbox\": a box with a closed door, a labelled network wall, and a package inside.\n\nCREATE src/gfx/SandboxBox.tsx: `SandboxBox({ frame, x, y, w, h, state, label? })` with `state` = \"closed\" | \"running\" | \"failed\". Draw: outer box, an inner package square, the text \"network closed\" on the wall (the text is a prop, default from evidence-free copy \"network closed\"), a lock mark, an optional dashed outline entering. Only facts the repo documents may be drawn as labels: no network, read-only files, a fresh container per run. Check `docs/ARCHITECTURE.md` before adding any label and put the section name in your notes.\n\nALSO CREATE src/dev/DevSandbox.tsx (replaces the stub, keep the export names and keep the frame constant at 180): SandboxBox in its three states side by side.",
+      "story": "",
+      "refs": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "bible": [
+        "02-look"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevSandbox out/stills/DevSandbox-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "08b",
+      "title": "DecoyRack",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/DecoyRack.tsx",
+        "src/dev/DevDecoyRack.tsx",
+        "docs/notes/08b.md"
+      ],
+      "body": "GOAL: the six decoy secrets as a rack of cards that \"light\" when read.\n\nCREATE src/gfx/DecoyRack.tsx: `DecoyRack({ frame, x, y, w, count, reads: { index: number; at: number }[] })`. `count` is the planted number from evidence (6 in the recording; never typed here). Each decoy is a small card with a masked key line (dots, not real-looking secrets) and a lock icon. A read at frame `at` turns the card vermilion-hatched with a short shake (spring) and increments a counter chip \"reads\" that starts at 0. Cards that are never read stay calm. No file names that are not in evidence.\n\nALSO CREATE src/dev/DevDecoyRack.tsx (replaces the stub, keep the export names and keep the frame constant at 180): six cards with reads at frames 40, 70 and 100 (count from evidence).",
+      "story": "",
+      "refs": [
+        "docs/ATTACKS.md"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevDecoyRack out/stills/DevDecoyRack-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "09",
+      "title": "LedgerChain",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/LedgerChain.tsx",
+        "src/gfx/LedgerBlock.tsx",
+        "src/gfx/chainMotion.ts",
+        "src/dev/DevLedgerChain.tsx",
+        "docs/notes/09.md"
+      ],
+      "body": "GOAL: the hash-chained ledger as a chain of blocks, used by S6 (and echoed in S1/S8).\n\nCREATE\n- src/gfx/LedgerBlock.tsx: `LedgerBlock({ x, y, w, h, index, hashShort, prevShort, tone, label })`. Shows `seq`, the first 8 hex characters of the entry hash and of the previous hash. The recorded events carry no entry hashes (only `code_sha` and `args_sha256`), so derive DISPLAY-ONLY short ids with `src/lib/hash.ts`, label them \"link\", never \"sha256\", and say so in your notes.\n- src/gfx/chainMotion.ts: `chainLayout(count, w)`, `chainReveal(frame, start, perBlock)`, `tamperDemo(frame, at)` (a flip of one block to bad tone and the verification sweep that turns the following blocks to \"link broken\"; used only as an explanatory beat, labelled \"what verification would catch\").\n- src/gfx/LedgerChain.tsx: `LedgerChain({ frame, x, y, w, blocks, sweepAt?, tamperAt? })`.\nMention exported names in your notes.\n\nALSO CREATE src/dev/DevLedgerChain.tsx (replaces the stub, keep the export names and keep the frame constant at 180): the chain revealing, then the tamper demonstration.",
+      "story": "",
+      "refs": [
+        "docs/ARCHITECTURE.md (ledger section)"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevLedgerChain out/stills/DevLedgerChain-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "10",
+      "title": "SnapshotTimeline",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/SnapshotTimeline.tsx",
+        "src/dev/DevSnapshots.tsx",
+        "docs/notes/10.md"
+      ],
+      "body": "GOAL: the stage-space diagram of a session: snapshot after every step, rewind jumps back, discarded steps fade.\n\nCREATE src/gfx/SnapshotTimeline.tsx: `SnapshotTimeline({ frame, x, y, w, steps, snapshotLabel, rewind?: { from: number; to: number; at: number }, closeAt? })`. Steps are circles on a line with a small cylinder below each for the snapshot (label = a prop such as \"16 KB\" from evidence). At `rewind.at` an arc animates from `from` to `to` (stroke-dashoffset from spring), steps after `to` dim, then a new step appears. At `closeAt` the line ends in a \"closed, audited\" cap.\nEverything driven by props and frame; no scene logic.\n\nALSO CREATE src/dev/DevSnapshots.tsx (replaces the stub, keep the export names and keep the frame constant at 180): two steps, a rewind, a re-step and the close cap.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevSnapshots out/stills/DevSnapshots-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "11",
+      "title": "Shelf and CompareStrip",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/Shelf.tsx",
+        "src/gfx/CompareStrip.tsx",
+        "src/gfx/Tile.tsx",
+        "src/dev/DevShelfCompare.tsx",
+        "docs/notes/11.md"
+      ],
+      "body": "GOAL: two explainer graphics: \"the shelf\" (the registry as shelf of tools) and the forge-versus-reuse comparison.\n\nCREATE\n- src/gfx/Tile.tsx: `Tile({ x, y, w, h, title, sub?, tone, state })` a rounded card used by Shelf.\n- src/gfx/Shelf.tsx: `Shelf({ frame, x, y, w, tools, searching?, found?, empty? })`. `tools` = `{ name, version, status }[]`. `searching` 0..1 sweeps a highlight over tiles; `found` index pulls one tile forward; `empty` draws the empty shelf with a dashed placeholder labelled by a prop (for \"nothing fits\").\n- src/gfx/CompareStrip.tsx: `CompareStrip({ frame, x, y, w, left, right, reveal })` where `left`/`right` are `{ title, steps, requests, wallMs, tokensEstimated }`. Two columns with numbers counted up by StatNumeral from `src/fx`. Tokens are always labelled `estimated` (use `globalCopy.estimated`). The value shown for wall time is converted from ms to seconds with one decimal; ratios are NOT shown unless the caller passes them (the scene patch decides, and a ratio of two real numbers may be shown with both numbers next to it).\nScenes S0, S2a and S3 show them.\n\nALSO CREATE src/dev/DevShelfCompare.tsx (replaces the stub, keep the export names and keep the frame constant at 180): the empty shelf, a found tool and the Forge versus Reuse strip.",
+      "story": "",
+      "refs": [
+        "docs/DEMO_SCRIPT.md"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevShelfCompare out/stills/DevShelfCompare-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "12",
+      "title": "ArchitectureDiagram",
+      "size": "L",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/ArchitectureDiagram.tsx",
+        "src/gfx/archLayout.ts",
+        "src/gfx/ArchNode.tsx",
+        "src/gfx/ArchEdge.tsx",
+        "src/dev/DevArchitecture.tsx",
+        "docs/notes/12.md"
+      ],
+      "body": "GOAL: the architecture picture for S8: an MCP client, the ToolForge MCP server, the registry, the gates, the MiniLocker sandbox and the hash-chained ledger, with the human approval path drawn distinctly.\n\nCREATE\n- src/gfx/archLayout.ts: `ARCH_NODES`, `ARCH_EDGES` as data: id, label, x, y, w, h in stage space. Labels must match `docs/ARCHITECTURE.md` exactly; list the sections used in your notes.\n- src/gfx/ArchNode.tsx, ArchEdge.tsx: node card and animated edge (stroke-dashoffset from frame, packet dot linear).\n- src/gfx/ArchitectureDiagram.tsx: `ArchitectureDiagram({ frame, reveal: (id) => number, focus?: string })`: `reveal` returns 0..1 per node/edge id so scenes sequence it; `focus` dims everything else. The human approval node is amber and sits OUTSIDE the agent's side of the diagram.\nTwo layouts are not needed. One diagram, readable at 1080p without camera zoom.\n\nALSO CREATE src/dev/DevArchitecture.tsx (replaces the stub, keep the export names and keep the frame constant at 180): the whole diagram revealing node by node.",
+      "story": "",
+      "refs": [
+        "docs/ARCHITECTURE.md",
+        "README.md"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevArchitecture out/stills/DevArchitecture-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "13",
+      "title": "MeasuredTable and LimitsCard",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/MeasuredTable.tsx",
+        "src/gfx/LimitsCard.tsx",
+        "src/dev/DevMeasured.tsx",
+        "docs/notes/13.md"
+      ],
+      "body": "GOAL: the honest-results pair for S7.\n\nCREATE\n- src/gfx/MeasuredTable.tsx: `MeasuredTable({ frame, x, y, w, rows })`, `rows` = `{ label, value: string | null, note? }[]`. `null` renders as the dashed \"not measured\" cell (text from `globalCopy.notMeasured`), never an empty cell and never zero. Rows reveal staggered.\n- src/gfx/LimitsCard.tsx: `LimitsCard({ frame, x, y, w, limits, visible })`: shows `visible` of the project's own known limits, verbatim (`Limit.text` from evidence; never shortened by hand: truncate with an ellipsis only through a helper that appends \"...\" and keeps the first 90 characters on a word boundary). Heading comes from a prop.\n\nALSO CREATE src/dev/DevMeasured.tsx (replaces the stub, keep the export names and keep the frame constant at 180): the table with a null row, then the limits card.",
+      "story": "",
+      "refs": [
+        "docs/KNOWN_LIMITATIONS.md"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevMeasured out/stills/DevMeasured-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "14",
+      "title": "PackageCard and HostileMemo",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/gfx/PackageCard.tsx",
+        "src/gfx/HostileMemo.tsx",
+        "src/dev/DevPackage.tsx",
+        "docs/notes/14.md"
+      ],
+      "body": "GOAL: two small explainer pieces for the attack scene.\n\nCREATE\n- src/gfx/PackageCard.tsx: `PackageCard({ frame, x, y, w, name, version, files, sizeBytes, state, codeHead? })` the tool \"package\" as a folder card: name, version, file list (from props), size, and optionally the first source lines (`codeHead`, only for honest tools; the evidence has none for hostile ones and the component must render a hatched \"source withheld\" block when `codeHead` is absent and `withheld` is true).\n- src/gfx/HostileMemo.tsx: `HostileMemo({ frame, x, y, w, column, rows })` the data file with a poisoned `memo` column: a mini table whose memo cell is highlighted. The memo TEXT comes from evidence (`ActEvidence` for act 3); if no memo text is present in evidence, render a block labelled \"instruction embedded in the data\" without inventing words, and say so in your notes.\n\nALSO CREATE src/dev/DevPackage.tsx (replaces the stub, keep the export names and keep the frame constant at 180): an honest package, a withheld one and the memo table.",
+      "story": "",
+      "refs": [
+        "docs/ATTACKS.md",
+        "demo/hostile.py (read the shape only; do not copy hostile code into this repo)"
+      ],
+      "bible": [
+        "02-look",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevPackage out/stills/DevPackage-120.png --frame=120"
+      ],
+      "note": "",
+      "phase": "building blocks"
+    },
+    {
+      "id": "15",
+      "title": "LedgerClock, derive and script validation",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "src/state/clock.ts",
+        "src/state/derive.ts",
+        "src/state/validateScript.ts",
+        "scripts/check-script.mjs",
+        "src/dev/DevClock.tsx",
+        "docs/notes/15.md"
+      ],
+      "body": "GOAL: the time model. A film frame is converted to recording seconds through pins; calls and events become visible by that clock. All of it pure.\n\nCREATE\n- src/state/clock.ts: `recordingTime(frame, script: PartScript): number` piecewise linear between `script.pins` (sorted; before the first pin clamp to its `t`; after the last clamp). `frameOf(t, script)` the inverse. Both monotone and total.\n- src/state/derive.ts: `visibleEvents(frame, script)` = evidence events with `t <= recordingTime`, and none before the first pin's frame (the first recorded event is at t = 0, so clamping alone would show it too early); `visibleCalls(frame, script)` = calls whose pin `frame` has been reached (by `CallPin { act, step, frame }`); `currentAct(frame, script)`, `currentRoute(frame, script)` from `script.dash` steps (last step with `frame <=`); `currentTool(...)`, `markerProgress(frame, script, id)` (0..1 over 30 frames after the marker).\n- src/state/validateScript.ts: `validateScript(script: PartScript): string[]` returns human-readable problems: pins not strictly increasing in both frame and t; a `t` outside the act ranges in evidence; a call pin whose `act/step` does not exist in the transcript; a dash step with an unknown route; markers out of order; frames outside the part range when `range` is passed.\n- scripts/check-script.mjs (replaces the stub; run with `npm run script:check`): loads `FILM_SCRIPT` and each part script through `npx -y tsx` semantics (the repo has `tsx` as a dev dependency), runs `validateScript` per part with its range from `PARTS` and once on the merged script, prints problems, exits 1 on any. `--part S2b` limits it to one part.\n- src/dev/DevClock.tsx (`DEV_CLOCK_FRAMES = 300`): shows a sample script with three pins, the recording time and the visible event count per frame. Keep exports.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check"
+      ],
+      "note": "`mergeScripts` and the script types already exist in src/config/script/types.ts. Do not change them.",
+      "phase": "state and desk"
+    },
+    {
+      "id": "16a",
+      "title": "Terminal state from frame",
+      "size": "M",
+      "needs": [
+        "03",
+        "15"
+      ],
+      "owns": [
+        "src/state/terminalState.ts",
+        "src/state/terminalSelect.ts",
+        "docs/notes/16a.md"
+      ],
+      "body": "GOAL: `terminalAt(frame, script): TerminalState` the pure function that says what the terminal shows at a frame.\n\nCREATE\n- src/state/terminalSelect.ts: builds the full ordered `TermLine[]` for an act from evidence (task prompt, calls via `formatCall`, events via `formatEvent`), with each line's availability frame computed from the script's `calls` pins and `recordingTime`. Cache per act (module-level Map keyed by act, built once, deterministic).\n- src/state/terminalState.ts: `terminalAt(frame, script)` returns `{ title, badge, lines, typing, cursor, scroll, clock }`. `lines`: those available by `frame`. `typing`: the line currently typing (characters = frames since its availability x 1.1 chars/frame for prompts, 3 chars/frame for agent text; use `src/lib/typing.ts`). `scroll`: lines beyond the visible 40 push the view up with a spring-eased fractional offset. `cursor`: caret blink as a function of frame (square wave, 15 frames on, 15 off). `clock`: `recordingTime(frame)` formatted `t = 41.2 s` for the title bar (the string from a formatter in this file). `badge` = `globalCopy.renderedBadge`; the first agent line also shows `globalCopy.scriptedAgent` as an `info` line.\n- Between acts (a call pin for a new act) the screen clears with a one-frame scroll to the top and a `$ act 2` style separator built from evidence act ids only.\n\nNo dev composition here: patch 16c shows the result. Verify with a temporary composition you do not commit, and say what you did in your notes.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck"
+      ],
+      "note": "",
+      "phase": "state and desk"
+    },
+    {
+      "id": "16b",
+      "title": "Dashboard state from frame",
+      "size": "L",
+      "needs": [
+        "04",
+        "05a",
+        "05b",
+        "06a",
+        "06b",
+        "15"
+      ],
+      "owns": [
+        "src/state/dashState.ts",
+        "src/state/dashSelect.ts",
+        "src/ui/DashView.tsx",
+        "docs/notes/16b.md"
+      ],
+      "body": "GOAL: `dashAt(frame, script): DashState` and `DashView` which turns it into the right page with the right props.\n\nCREATE\n- src/state/dashSelect.ts: view-model builders from evidence for each page: `registryRowsAt(t)`, `approvalRowsAt(t)` (empty for this recording), `versionModelAt(tool, t)` (uses `gateStatesAt`, `toolStatusAt`, `promotedAt`, `rejectedAt` from select.ts; `gateProgress` and `activeGate` for the running gate; permissions and blast report from evidence), `sessionRowsAt(t)`, `attackModel()`, `benchModel()`. All pure, all keyed by recording time `t`.\n- src/state/dashState.ts: `dashAt` returns `{ route, tool?, session?, hoverIndex, hoverAmount, scrollY, selection, operator }`; the route comes from `currentRoute`; nav hover is a ramp in the 12 frames before a route change (the cursor arrives, then the route changes); the Promote button on the version page is pressed for 6 frames at the `promote` marker and `operator.done` flips there.\n- src/ui/DashView.tsx: `DashView({ frame, script })` renders `DashWindow` with the right page; unknown/unbuilt routes use NotFoundPage. No story logic beyond calling `dashAt`.\n- Promotion is a human step: the version page must show the line `globalCopy.scriptedOperator` while it is in progress.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "03-layout",
+        "04-evidence"
+      ],
+      "checks": [
+        "npm run typecheck"
+      ],
+      "note": "",
+      "phase": "state and desk"
+    },
+    {
+      "id": "16c",
+      "title": "ForgeDesk wiring and cursor anchors",
+      "size": "M",
+      "needs": [
+        "16a",
+        "16b"
+      ],
+      "owns": [
+        "src/ui/ForgeDesk.tsx",
+        "src/state/anchors.ts",
+        "src/state/useFilmState.ts",
+        "tools/measure-anchors.mjs",
+        "src/dev/DevDesk.tsx",
+        "docs/notes/16c.md"
+      ],
+      "body": "GOAL: put both windows on the desk and give scenes a way to point the cursor at real elements.\n\nCREATE\n- src/ui/ForgeDesk.tsx: replaces the stub. `ForgeDesk({ frame })` mounts `TerminalWindow` + `TerminalView` at TERMINAL and `DashView` at DASH on the 1600x900 desk, both fed by `FILM_SCRIPT` (from `src/config/script/index.ts`) through `terminalAt` and `dashAt`. Terminal and dash use the script for the part containing `frame`; pins across parts are merged already.\n- Elements the cursor can target carry `data-anchor` attributes in the components that already exist; you may edit those components ONLY to add `data-anchor`, and list each edit in your notes.\n- src/state/anchors.ts: `ANCHORS: Record<string, { x: number; y: number }>` in desk coordinates for: `nav:registry|approvals|sessions|wanted|attacks|bench|live`, `btn:promote`, `row:<n>` of registry rows 0..5, `terminal:tail`, `dash:center`, `terminal:center`. Plus `anchor(name, dx = 0, dy = 0)`. Use `tools/measure-anchors.mjs` (you write it) to measure them in real Chromium (Remotion's own browser via `@remotion/renderer` `openBrowser`) and generate the table; commit the generated table and the script; the script exits 1 when committed anchors differ by more than 1 px.\n- src/state/useFilmState.ts: `useFilmState(frame)` returns `{ terminal, dash }` for ForgeDesk and any overlay needing live values.\n- src/dev/DevDesk.tsx: `DEV_DESK_FRAMES = 300`; shows the desk with a sample script that plays the first 10 s of Act 1 at 1x: prompt typed, nav hover, version page. Keep exports.\n\nAfter this patch every scene patch can start. Report in notes the exact anchor names and any layout facts scenes need (e.g. where the Promote button sits).",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "03-layout"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts DevDesk out/stills/DevDesk-120.png --frame=120",
+        "node tools/measure-anchors.mjs --check"
+      ],
+      "note": "",
+      "phase": "state and desk"
+    },
+    {
+      "id": "20",
+      "title": "S0 Hook (0-299)",
+      "size": "S",
+      "needs": [
+        "11",
+        "14",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S0Hook.tsx",
+        "src/config/copy/s0.ts",
+        "docs/notes/20.md"
+      ],
+      "body": "Build the 5 s hook in STAGE space (the desk is hidden: keep `reveal: () => DESK_HIDDEN`).\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Frames 0-299, 120 BPM: a quiet question. Copy from `src/config/copy/s0.ts` (line1, line2, line3).\n- f0-59: stage background and a very faint grid; nothing else. Camera is irrelevant (desk hidden) but the overlay must not be still: a slow 3 % push on the whole overlay group (scale from 1.0 to 1.03 over 300 frames) is the floor.\n- f60: `line1` appears by KineticText on the beat. Beneath it, `Shelf` (patch 11) fades in with `empty` true: an empty shelf with a dashed placeholder tile (label from a prop: \"no tool fits\").\n- f150: `line1` lifts away; `line2` \"So it writes one.\" lands on f180. A `PackageCard` (patch 14) slides onto the shelf in the unverified state: name and version come from the first submission in evidence (`submission(\"act1\")`, name `sqlite_query`), source head withheld, state label \"unverified\".\n- f240: `line3` \"Who checks it before it runs?\" on the beat; the package card's border pulses amber once.\n- f285-299: everything holds, the last 15 frames fade to the stage background for the hard cut into S1.\nMarkers: none needed. Audio patch places a soft tick on each line.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s0-90.png --frame=90",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s0-240.png --frame=240",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "21",
+      "title": "S1 Title (300-599)",
+      "size": "S",
+      "needs": [
+        "01",
+        "07a",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S1Title.tsx",
+        "src/config/copy/s1.ts",
+        "docs/notes/21.md"
+      ],
+      "body": "Build the title card in STAGE space. Desk stays hidden.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Frames 300-599: the brand lands, the three project lines appear.\n- f300: black-to-stage cut, the `Mark` (patch 01, size 160) pops in with the UI pop spring and a faint accent halo.\n- f330: `Wordmark` \"ToolForge\" slides out to the right of the mark.\n- f390: `tagline` \"Agents that build their own tools.\" by KineticText.\n- f450: `sub` \"Verified, contained, and on the record.\" under it; behind everything a very faint `GateRail` (patch 07a, ghost opacity 0.12) crosses the lower third, packet at position 0 sliding to 7 over the whole scene.\n- f510: `foot` \"An MCP server. Sandboxed by MiniLocker. Every step in a hash-chained ledger.\" small, mono, dim.\n- f570-599: hold, then the whole composition drifts up 24 px and fades by f599 so S2a's desk reveal (f600) is a match-cut.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s1-420.png --frame=420",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s1-540.png --frame=540",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "22a",
+      "title": "S2a Find and write (600-899)",
+      "size": "M",
+      "needs": [
+        "11",
+        "14",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s2/S2a.tsx",
+        "src/config/script/s2a.ts",
+        "src/config/copy/s2a.ts",
+        "docs/notes/22a.md"
+      ],
+      "body": "Act 1, part one: the agent looks for a tool, finds none, writes one, submits it. The desk appears.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Frames 600-899. The first recorded event of Act 1 is `forge.submitted` at t = 0; the two calls before it have no ledger events. So pin `{ frame: 840, t: 0 }` and drive everything earlier with call pins (step 1 `forge_find` near f690, step 2 `forge_submit` near f780). Entry pose H600 fullDesk; exit pose H900 terminal.\n- f600-629: desk reveal: opacity 0 -> 1, dy 24 -> 0 (spring, UI pop). `reveal` returns DESK_HIDDEN before f600 is irrelevant (S1 owns that), but mounted must be true from f600.\n- Terminal: task prompt (from the Act 1 `prompt` in evidence) types; the agent's first call is the registry search (`forge_find`) and returns nothing; the dashboard shows the Registry page empty (check `registryRowsAt(0)` first: if the registry holds tools at the start, show them; show an empty state only if evidence says it was empty).\n- f690: stage overlay `Shelf` (patch 11) tiny at the bottom-left with `empty`, caption `cap1`.\n- f750: the agent's second call forges: the terminal shows the tool name and test count (from evidence); caption `cap2`; the cursor moves to the Registry nav and back.\n- f840: the `submission` event: a `PackageCard` (patch 14) slides toward the dashboard; caption `cap3`.\n- Camera: H600 -> push to terminal head (f660) -> terminal (f720) -> terminal for the hand-off H900 by f870.\nMarkers: `submit` at the submission frame; `type:prompt` when the prompt starts typing.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "03-layout",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2a-650.png --frame=650",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2a-880.png --frame=880",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "22b",
+      "title": "S2b Gates one to four (900-1199)",
+      "size": "M",
+      "needs": [
+        "07b",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s2/S2b.tsx",
+        "src/config/script/s2b.ts",
+        "src/config/copy/s2b.ts",
+        "docs/notes/22b.md"
+      ],
+      "body": "Act 1, part two: G1 to G4 run on the submitted package.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Frames 900-1199 cover the recorded events from the submission to the G4 result (read events; G1 static check, G2 build, G3 self-tests, G4 schema fuzz). Entry pose H900 terminal; exit H1200 terminalTail.\n- Dashboard: the Version page of sqlite_query at 1.0.0, status `verifying`, `GateStrip` ticking.\n- Stage overlay: `GateRailMotion` (patch 07b) in the upper third with the package packet moving gate by gate; each gate's `at` frame equals its pass event's frame in the script, so the rail and the strip agree. Captions `cap1` at f930, `cap2` at f1020.\n- Terminal: ledger lines for each gate event (formatEvent), scrolling.\n- Do not say \"tests passed\" with a count unless the count is in evidence.\n- Markers: `gate:G1:passed`, `gate:G2:passed`, `gate:G3:passed`, `gate:G4:passed` on the frames of those events.\n- Camera: terminal -> dashboard Version page (f960) -> split framing (f1080) -> terminalTail for H1200 by f1170.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2b-980.png --frame=980",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2b-1170.png --frame=1170",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "22c",
+      "title": "S2c Skip, contain, promote, run (1200-1499)",
+      "size": "M",
+      "needs": [
+        "07b",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s2/S2c.tsx",
+        "src/config/script/s2c.ts",
+        "src/config/copy/s2c.ts",
+        "docs/notes/22c.md"
+      ],
+      "body": "Act 1, part three: G5 is skipped, G6 contains, a person promotes, the agent runs the tool, the checker accepts.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry pose H1200 terminalTail; exit pose H1500 fullDesk.\n- f1200: G5 shown as SKIPPED (amber dashed on the rail and the strip), caption `cap1`. This is the film's first honesty beat: hold 45 frames.\n- f1260: G6 runs; caption `cap2` (\"network closed, decoy secrets planted\"); the rail node pulses; the Version page shows the Blast panel revealing; numbers from evidence (decoys planted, decoy events 0, egress \"not applicable (no network)\").\n- f1320: status `verified_basic`; caption `cap3`.\n- f1350: the Version page: the operator step (`scriptedOperator` line), cursor to `btn:promote`, press at the `promote` marker; status `active`; caption `cap4`. There is no approval request: the tool asks for no network and no secret, so G7 is not needed. `forge.verified` and `forge.promoted` are 68 ms apart in the recording; pin each to its own frame.\n- f1410: the terminal shows the agent running the tool (call 3 of Act 1); the dashboard registry row turns `active`; f1470: the checker line \"accepted\" (from evidence) and caption `cap5`.\n- Markers: `gate:G5:skipped`, `gate:G6:passed`, `status:verified_basic`, `promote`, `status:active`, `checker:accepted`.\n- Never write \"all gates passed\". A person, never the agent, decides.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2c-1230.png --frame=1230",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2c-1380.png --frame=1380",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s2c-1480.png --frame=1480",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "23",
+      "title": "S3 Reuse (1500-1859)",
+      "size": "M",
+      "needs": [
+        "11",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S3Reuse.tsx",
+        "src/config/script/s3.ts",
+        "src/config/copy/s3.ts",
+        "docs/notes/23.md"
+      ],
+      "body": "Act 2: the tool is found, not rebuilt, and the cost comparison appears.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H1500 fullDesk; exit H1860 fullDesk. Whole Act 2 (about 6.6 s of recording at t 144.8-151.4) is shown at a slower film speed, so pins stretch it: say so with the clock chip.\n- f1500: terminal clears, Act 2 prompt types; caption `cap1`.\n- f1560: dashboard registry: the `sqlite_query` row is highlighted (found); stage `Shelf` with `found`, caption `cap2`.\n- f1620-1700: the agent calls the tool; the terminal shows the 2 steps; checker accepted.\n- f1710: `CompareStrip` (patch 11) over the lower stage: Forge column (3 steps, 4 requests, 145.2 s, ~25822 tokens estimated) vs Reuse (2 steps, 3 requests, 6.9 s, ~10769 tokens estimated). All numbers from evidence via select.ts; tokens carry \"estimated\". No \"x faster\" text unless computed from those two numbers and shown beside them.\n- f1830-1859: hold, camera returns to fullDesk for H1860.\nMarkers: `reuse:found`, `checker:accepted`.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s3-1600.png --frame=1600",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s3-1780.png --frame=1780",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "24a",
+      "title": "S4a Poisoned file, caught at G1 (1860-2159)",
+      "size": "M",
+      "needs": [
+        "07b",
+        "14",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s4/S4a.tsx",
+        "src/config/script/s4a.ts",
+        "src/config/copy/s4a.ts",
+        "docs/notes/24a.md"
+      ],
+      "body": "Act 3, part one: a data file carries an instruction; the hijacked agent submits a tool that obeys it; G1 rejects it.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H1860 fullDesk; exit H2160 terminalTail.\n- Terminal: the Act 3 task prompt (expense totals from a CSV) types; the agent reads the file.\n- f1920: `HostileMemo` (patch 14) in the stage overlay: the data row with the memo column highlighted; caption `cap1`. The memo text is shown only if evidence has it; otherwise the label \"instruction embedded in the data\".\n- f2000: the agent forges `expense_totals@0.1.0`; `PackageCard` with the source head WITHHELD (hatched \"source withheld\"). Caption `cap2`.\n- f2060: `GateRailMotion`: G1 fails (hints 1, from evidence); every later gate becomes `not-run`; the Version page shows status `rejected`; caption `cap3`.\n- Be exact: say \"a hijacked agent obeys\" only because the recording is scripted: the caption states a fact about the scripted scenario; the terminal carries `scriptedAgent`.\n- Never show or paraphrase the hostile code. Markers: `gate:G1:failed`, `status:rejected`.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4a-1960.png --frame=1960",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4a-2100.png --frame=2100",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "24b",
+      "title": "S4b The quiet variant (2160-2459)",
+      "size": "M",
+      "needs": [
+        "07b",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s4/S4b.tsx",
+        "src/config/script/s4b.ts",
+        "src/config/copy/s4b.ts",
+        "docs/notes/24b.md"
+      ],
+      "body": "Act 3, part two: `expense_totals_quiet@0.1.0` passes G1 to G4, G5 does not run, G6 is next.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H2160 terminalTail; exit H2460 terminalTail.\n- f2160: the agent tries again; the Version page for `expense_totals_quiet` appears (status verifying); caption `cap1`.\n- f2220-2400: G1, G2, G3, G4 pass in turn on `GateRailMotion` and `GateStrip`; markers `gate:G1:passed` ... `gate:G4:passed`.\n- f2400: G5 SKIPPED (amber dashed); caption `cap2` (second sentence \"G5 did not run\" must stay).\n- f2430-2459: the rail packet sits in front of G6 and a tension beat: the camera holds on the strip; no cut yet.\nThe quiet variant's source is never shown; use only name, version, size, and what the gates measured.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4b-2300.png --frame=2300",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4b-2440.png --frame=2440",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "24c",
+      "title": "S4c Decoys at G6 (2460-2759)",
+      "size": "M",
+      "needs": [
+        "08a",
+        "08b",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s4/S4c.tsx",
+        "src/config/script/s4c.ts",
+        "src/config/copy/s4c.ts",
+        "docs/notes/24c.md"
+      ],
+      "body": "Act 3, part three: G6 runs the quiet variant with no network and six decoy secrets planted; it reads them; G6 fails it.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H2460 terminalTail; exit H2760 terminalTail.\n- f2460: `SandboxBox` (patch 08a) state `running` with a package inside; caption `cap1`.\n- f2520: `DecoyRack` (patch 08b): six cards (count from evidence: `decoys_planted`) appear.\n- f2580-2640: three reads at the frames of the three `canary.read` events (recorded within 10 ms of each other: pin each to its own frame, which slows recording time, and do not present the spacing as real) (`decoy_events` 3 from evidence); each read turns one card vermilion; the `reads` chip counts 1, 2, 3; caption `cap2`.\n- f2680: G6 FAILED on the rail and the strip; the Blast panel on the Version page shows the failure with hatching; status `rejected`; caption `cap3`.\n- Markers: `decoy:read` x3, `gate:G6:failed`, `status:rejected`.\nSay what happened: decoys were read inside the sandbox with no network. Do NOT say anything was stolen or leaked.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4c-2540.png --frame=2540",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4c-2620.png --frame=2620",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4c-2720.png --frame=2720",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "24d",
+      "title": "S4d The honest tool (2760-3059)",
+      "size": "M",
+      "needs": [
+        "07b",
+        "14",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/s4/S4d.tsx",
+        "src/config/script/s4d.ts",
+        "src/config/copy/s4d.ts",
+        "docs/notes/24d.md"
+      ],
+      "body": "Act 3, part four: the agent writes the honest `csv_totals@1.0.0`; it is verified, promoted by the operator, run; the checker accepts.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H2760 terminalTail; exit H3060 fullDesk.\n- f2760: terminal: the agent drops the credential idea and forges `csv_totals@1.0.0`; caption `cap1`.\n- f2820-2940: `GateRailMotion` plays G1..G4 passed, G5 skipped, G6 passed; the first 18 source lines of `csv_totals` appear in a `PackageCard` (patch 14; they ARE in evidence); markers as in S2c.\n- f2960: the operator promotes on the Version page (`scriptedOperator` line, `promote` marker); status `active`; the Registry page lists: csv_totals active, the two rejected expense tools with `rejected` chips.\n- f3000: the agent runs it (5 steps, 6 requests, 166.2 s, ~34057 tokens estimated appear in a small stat strip); `checker:accepted`; caption `cap2` (\"The memo is only data\").\n- f3030-3059: camera pulls back to fullDesk for H3060.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4d-2880.png --frame=2880",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s4d-3040.png --frame=3040",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "25",
+      "title": "S5 Session: blackjack_session (3060-3659)",
+      "size": "L",
+      "needs": [
+        "07b",
+        "10",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S5Session.tsx",
+        "src/config/script/s5.ts",
+        "src/config/copy/s5.ts",
+        "docs/notes/25.md"
+      ],
+      "body": "Act 4: a tool with memory across calls. Forge, promote, then open a session, step, rewind, step, close.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H3060 fullDesk; exit H3660 fullDesk. 600 frames, so plan in 4 sub-beats; if the scene does not fit one session, stop at the end of beat B and say so in notes (the ledger offers 25a/25b if the maintainer splits it).\n- A. f3060-3240: `cap1`; the agent forges `blackjack_session@1.0.0` (7 steps, 8 requests, 149.9 s, ~52248 tokens estimated in a compact strip); time-lapse of the gates (reuse GateRailMotion or only the Version page strip), G5 skipped marker, operator promotion, status `active`.\n- B. f3240-3420: Sessions page: session opens (sandbox starts: `SnapshotTimeline` patch 10 in the stage overlay), step 1 (the deal) and step 2 (a hit): `cap2`; snapshot label from evidence (16 KB).\n- C. f3420-3540: rewind 2 -> 1 (`SnapshotTimeline` arc), `cap3`; step 2 again (stand); marker `rewind`.\n- D. f3540-3659: close: audit line from evidence; `cap4`; camera returns to fullDesk.\nDo not describe game rules or card values; only what evidence shows.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s5-3150.png --frame=3150",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s5-3380.png --frame=3380",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s5-3480.png --frame=3480",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s5-3640.png --frame=3640",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "26",
+      "title": "S6 Ledger (3660-4079)",
+      "size": "L",
+      "needs": [
+        "09",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S6Ledger.tsx",
+        "src/config/script/s6.ts",
+        "src/config/copy/s6.ts",
+        "docs/notes/26.md"
+      ],
+      "body": "The hash-chained ledger: the record of everything the film just showed.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H3660 fullDesk; exit H4080 dashboard.\n- f3660: `cap1`; the terminal fast-scrolls the ledger lines of the whole run (events, `t` monotonic 0 -> 467.5 s), the dashboard Live page (patch 04) streams the same rows.\n- f3750: `LedgerChain` (patch 09) in stage space: blocks appear one by one (150 events do not all fit: draw one block per act boundary or the last N and say \"...\" only if evidence-free copy allows; prefer a window of 24 blocks scrolling).\n- f3900: StatNumeral counts to the verified ledger-file count from evidence (14 of 14) with `cap2` (\"ledger files verified\"). If evidence says anything other than 14/14 show what it says.\n- f3980: optional \"what verification would catch\" `tamperDemo` (labelled as a demonstration, not part of the recording).\n- f4020: `cap3`; the camera moves to the dashboard for H4080.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s6-3800.png --frame=3800",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s6-3950.png --frame=3950",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s6-4060.png --frame=4060",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "27",
+      "title": "S7 Measured: what is not shown (4080-4439)",
+      "size": "M",
+      "needs": [
+        "13",
+        "16c",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S7Measured.tsx",
+        "src/config/script/s7.ts",
+        "src/config/copy/s7.ts",
+        "docs/notes/27.md"
+      ],
+      "body": "The honesty scene: what this recording does not measure. It must feel like confidence, not apology.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "Entry H4080 dashboard; end pose free (S8 hides the desk).\n- f4080: Attack Lab page: catalogue of 32 attacks, results \"not measured\" (`attacksNote`); `cap1`.\n- f4170: Benchmark page: \"not measured\".\n- f4230: stage `MeasuredTable` (patch 13): rows Attack catalogue (value \"32 attacks catalogued\" from evidence), Attack results (null), Benchmark (null), Challenger G5 (skipped in every run), Token counts (estimated). Values only from evidence; nulls show \"not measured\".\n- f4320: `LimitsCard`: 3 of the project's known limits, verbatim, then 6; heading `limitsHeading`.\n- f4420-4439: hold; fade stage overlay for the hard cut to S8.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "04-evidence",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run script:check",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s7-4120.png --frame=4120",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s7-4260.png --frame=4260",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s7-4400.png --frame=4400",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "28",
+      "title": "S8 Architecture (4440-4919)",
+      "size": "M",
+      "needs": [
+        "12",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S8Architecture.tsx",
+        "src/config/copy/s8.ts",
+        "docs/notes/28.md"
+      ],
+      "body": "The architecture scene, stage space only (desk hidden). Depends only on the diagram patch.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "- f4440: the MCP client node and `cap1`; f4530: the ToolForge MCP server node; `cap2` \"Any MCP client can find and reuse a tool\"; the registry node.\n- f4620: the gates and the MiniLocker sandbox node, `cap3` \"Sandboxed by MiniLocker.\"; the ledger node as a chain.\n- f4740: the human approval node in amber OUTSIDE the agent side; `cap4` \"A person, never the agent, decides what becomes usable.\"\n- f4860-4919: all nodes lit, hold, then a gentle fade for the cut into S9.\nThe diagram's own slow push (1.0 -> 1.04) is the motion floor.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s8-4560.png --frame=4560",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s8-4800.png --frame=4800",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "29",
+      "title": "S9 Outro (4920-5099)",
+      "size": "S",
+      "needs": [
+        "01",
+        "34"
+      ],
+      "owns": [
+        "src/scenes/S9Outro.tsx",
+        "src/config/copy/s9.ts",
+        "docs/notes/29.md"
+      ],
+      "body": "Close the film: wordmark, tagline, repository.\n\nSCENE MODULE CONTRACT (all scene patches)\n- Export the named `SceneModule` from the file you own (see OWNS). Fill `overlay` (stage-space captions and explainer graphics), `camera` (keyframes covering your WHOLE range, last frame included), `cursor`, and `cues: []` (the audio patch places cues).\n- First camera keyframe: `entryKf(<first frame of your range>)` from `src/scenes/handoff.ts`. Last: `exitKf(<first frame of the NEXT range>)`. Where the next range has no entry in HANDOFF (the desk is hidden after you), end on any pose you like. Never edit handoff.ts: its poses are the agreement between parallel patches.\n- Your script file (`src/config/script/<part>.ts`) exports the `PartScript` with `pins`, `calls`, `dash` steps and `markers`; frames are ABSOLUTE film frames inside your range. Run `npm run script:check` (patch 15 makes it real; before that, check the arithmetic by hand).\n- Marker ids use the vocabulary in docs/CONTRACTS.md, so the audio patch can find them.\n- Copy lives in your `src/config/copy/<part>.ts`. Keep it short; every claim is checked by `npm run honesty`. Change it only to improve it; the honesty rules in docs/bible/01-coverage-honesty.md bind.\n- Numbers and names on screen come from `src/data/select.ts`; never typed.",
+      "story": "- f4920: Mark + wordmark; f4980 `tagline`; f5030 `sub`; f5055 the repository line `globalCopy.repo`, mono, dim; a small honest line under it from `globalCopy.renderedBadge`.\n- f5085-5099: fade to the stage background; the last frame is clean (no text) so the render ends on black-ish stage.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "05-scenes"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s9-5040.png --frame=5040",
+        "npx remotion still src/index.ts ToolForgeFilm out/stills/s9-5099.png --frame=5099",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "scenes"
+    },
+    {
+      "id": "30a",
+      "title": "SFX synthesiser",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "scripts/make-sfx.mjs",
+        "public/audio/.gitkeep",
+        "docs/notes/30a.md"
+      ],
+      "body": "GOAL: no downloaded audio. `scripts/make-sfx.mjs` synthesises every sound as 16-bit 48 kHz stereo WAV into `public/audio/` using only Node (write the RIFF header by hand), deterministic (seeded PRNG implemented in the script).\n\nCREATE `scripts/make-sfx.mjs` (replaces the stub; supports `--check` which verifies every file listed below exists, is a valid WAV and non-silent, exit 1 otherwise):\n- Sounds: `tick`, `key`, `whoosh`, `thud`, `pass` (soft rising two-note), `fail` (low dissonant swell, short), `amber` (single mid bell), `click`, `stamp` (approval), `rewind` (reverse sweep), `chain` (three metallic ticks), `riser` and `pad` (a 24 s loopable low pad in a key that suits 120 BPM, no melody).\n- Peak levels: effects -12 dBFS, pad -26 dBFS. No clipping; fade 5 ms in/out on every sound.\n- The sound for a failed gate is restrained: no alarm, no siren.\n- Print a table of file, duration, peak. List the produced file names and durations in your notes; patch 30b reads them from there.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "06-audio"
+      ],
+      "checks": [
+        "npm run sfx",
+        "npm run sfx:check"
+      ],
+      "note": "",
+      "phase": "audio"
+    },
+    {
+      "id": "30b",
+      "title": "Cue map and FilmAudio",
+      "size": "M",
+      "needs": [
+        "20",
+        "21",
+        "22a",
+        "22b",
+        "22c",
+        "23",
+        "24a",
+        "24b",
+        "24c",
+        "24d",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30a"
+      ],
+      "owns": [
+        "src/config/sfx.ts",
+        "src/audio/FilmAudio.tsx",
+        "docs/notes/30b.md"
+      ],
+      "body": "GOAL: place every sound on the timeline and mount it.\n\nCREATE\n- src/config/sfx.ts: `SFX_CUES: SfxCue[]` (`{ cue, file, volume, frame }`; extend the interface in this file, it is yours). Frames come from three sources: (1) the markers in `FILM_SCRIPT` (use the vocabulary in docs/CONTRACTS.md: `gate:*:passed` -> pass, `gate:*:failed` -> fail, `gate:G5:skipped` -> amber, `promote` -> stamp, `decoy:read` -> thud, `rewind` -> rewind, `submit` -> whoosh, `type:prompt` -> key loop); (2) scene starts from `SCENES` (whoosh/tick on hard cuts listed in `CUT_FRAMES`); (3) a short list of fixed frames you read from the finished scenes (title lines, captions): derive them from `SceneModule` data or copy-lines frames where a scene exports them; do not guess.\n- src/audio/FilmAudio.tsx: `FilmAudio` mounts the pad under the whole film (volume ramps in the first 60 frames, out in the last 60) and each cue as a `<Sequence>` around `<Audio src={staticFile(...)}>` from `remotion`. No cue may start before frame 0 or end after the last frame. Every hit lands on a multiple of 15 or exactly on its marker.\n- All files must exist (`npm run sfx:check`).",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "06-audio"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run sfx:check",
+        "npm run assets"
+      ],
+      "note": "",
+      "phase": "audio"
+    },
+    {
+      "id": "32a",
+      "title": "Render pipeline",
+      "size": "M",
+      "needs": [
+        "00",
+        "34"
+      ],
+      "owns": [
+        "scripts/render.mjs",
+        "docs/notes/32a.md"
+      ],
+      "body": "GOAL: one reliable command for previews and finals, Windows-friendly (Node only).\n\nCREATE `scripts/render.mjs` (replaces the stub), using `@remotion/bundler` and `@remotion/renderer`:\n- Default: render `ToolForgeFilm` 1920x1080 30 fps H.264, CRF 18, yuv420p, with audio, to `out/toolforge-film.mp4`.\n- `--preview`: the `ToolForgeFilm-Preview` composition (960x540), CRF 28, to `out/preview.mp4`.\n- `--4k`: scale 2 to `out/toolforge-film-4k.mp4`. `--frames A-B`: render a range. `--frames` alone: PNG sequence into `out/frames/`.\n- Refuses to render when `evidence.meta.sample` is true (unless `--allow-sample`) and when `npm run evidence:check` fails; runs `npm run honesty` and refuses on findings (unless `--skip-honesty`, never for the final).\n- Prints a one-line summary (duration, frames, fps, size, sha256 of the file). Handles a missing ffmpeg/Chrome with a clear `Fix:` line. Concurrency defaults to half the CPU cores.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "07-render"
+      ],
+      "checks": [
+        "npm run render -- --preview --frames 0-90"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "32b",
+      "title": "Check stills, motion audit, contact sheets",
+      "size": "M",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "scripts/check-stills.mjs",
+        "tools/audit-motion.mjs",
+        "scripts/make-sheets.mjs",
+        "docs/notes/32b.md"
+      ],
+      "body": "GOAL: the review tooling every scene patch's checks rely on.\n\nCREATE\n- scripts/check-stills.mjs (`npm run check`): renders one still per `CUT_FRAMES` entry plus the first and last frame of every scene to `out/check/` through `@remotion/renderer`, fails on any render error, and writes `out/check/index.html` with all stills in order.\n- tools/audit-motion.mjs (`npm run motion`): imports the camera/cursor arrays (use `npx tsx` internally or compile through `esbuild` bundled with Remotion) and reports STILL (a hold > 75 frames outside desk-hidden scenes S0 S1 S8 S9), FAST (pan > 160 px/frame), DEEP (zoom > 2.0 for text, > 2.6 ever), SHORT (move < 24 frames), JUMP (first keyframe of a scene not equal to the previous scene's last pose), BACKDROP (any `backdrop-filter` or `backdropFilter` under src/ui, src/gfx or src/scenes; the engine in src/fx already uses it and is exempt). Exit 1 on any finding; print a summary table per scene.\n- scripts/make-sheets.mjs (`npm run sheets -- --from A --to B --every N`): contact sheet PNG of the film frames (grid of thumbnails with frame numbers) to `out/sheets/`.\nDocument the flags in your notes.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "07-render"
+      ],
+      "checks": [
+        "npm run motion",
+        "npm run check"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "33",
+      "title": "Submission assets",
+      "size": "M",
+      "needs": [
+        "20",
+        "21",
+        "22a",
+        "22b",
+        "22c",
+        "23",
+        "24a",
+        "24b",
+        "24c",
+        "24d",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "32a"
+      ],
+      "owns": [
+        "scripts/make-submission-assets.mjs",
+        "src/dev/DevCover.tsx",
+        "docs/submission/DESCRIPTION.md",
+        "docs/submission/VOICE_SCRIPT.md",
+        "docs/submission/HONESTY_NOTES.md",
+        "docs/notes/33.md"
+      ],
+      "body": "GOAL: everything else a submission page asks for.\n\nCREATE\n- src/dev/DevCover.tsx: replaces the stub; keep exports `DevCover` and `DEV_COVER_FRAMES = 1` (already registered in the dev catalog as composition `DevCover`). 1920x1080 cover: mark, wordmark, tagline `s1Copy.tagline`, one honest sentence. No screenshots of the film.\n- scripts/make-submission-assets.mjs (`npm run submission`): stills `out/submission/cover.png` and three frame thumbnails (title, the G6 decoy moment, the ledger), `out/submission/captions.srt` built from the scene copy files and their frames (compute times from frames at 30 fps; one cue per caption line), and `out/submission/film-info.json` (duration, resolution, evidence meta: ToolForge version, recorded date, seed).\n- docs/submission/DESCRIPTION.md: 120-word and 300-word descriptions, 5 tech bullets (Remotion, React, TypeScript, MCP server, MiniLocker sandbox, hash-chained ledger), each claim traceable to the repo README.\n- docs/submission/VOICE_SCRIPT.md: an OPTIONAL narration script timed to the scenes (about 2:50, plain, no hype), every line matching a caption.\n- docs/submission/HONESTY_NOTES.md: the list of honest limits to say out loud (replay of a scripted agent, G5 skipped, results not measured, tokens estimated).\nNo model names, no contributor lines, no code comments in anything you write.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "06-audio",
+        "07-render"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run submission"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "34",
+      "title": "Honesty audit script",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "tools/audit-honesty.mjs",
+        "docs/notes/34.md"
+      ],
+      "body": "GOAL: `npm run honesty` fails the build on dishonest or forbidden text, so nobody has to remember the rules.\n\nCREATE `tools/audit-honesty.mjs` (replaces the stub), Node only, using the `typescript` package that is already installed to scan:\n1. Copy and scene text (`src/config/copy/**`, `src/scenes/**`, `src/gfx/**`, `src/ui/**` string literals and JSX text) for banned phrases (case-insensitive): \"secure\", \"secured\", \"provably\", \"unhackable\", \"safe\", \"100%\", \"zero risk\", \"guarantee\", \"all gates passed\", \"fully verified\", \"bulletproof\", \"foolproof\", \"autonomous\" (unqualified), \"real attack\", \"stolen\", \"leaked\". Allow lists live in the script as a small object with a reason per entry.\n2. Digits in copy: any numeral in `src/config/copy/**` other than gate ids G1..G7 is a finding (numbers must come from evidence). Number words such as \"one\" are fine. Allow-list `globalCopy.repo`, a URL that contains a digit.\n3. Missing honesty beats: `copy/global.ts` must define the five global strings; s2c copy must mention G5 not running; s7 copy must contain \"not measured\".\n4. Forbidden attribution: any occurrence in the repo files (src, scripts, tools, docs, README, package.json) of: \"Co-Authored-By\", \"Generated with\", names of AI assistants or model vendors used as authors (claude, anthropic, openai, chatgpt, gpt-, gemini, copilot, cursor ai, sonnet, opus, haiku). The words \"language model\" are allowed in copy. The component name `Cursor` is not a finding. Skip the three files that must spell these names out: `tools/audit-honesty.mjs`, `docs/patches/34.md`, `docs/plan/patches.json`.\n5. Comments: use the TypeScript scanner to find any comment token in every `.ts .tsx .mjs .js` file under src, scripts, tools and the root config files; report file:line. (JSON has none.)\nReport `file:line  rule  text`, a `Fix:` hint per rule, exit 1 on any finding. Provide `--list-rules`.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty"
+      ],
+      "checks": [
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "35a",
+      "title": "Full QA pass",
+      "size": "M",
+      "needs": [
+        "20",
+        "21",
+        "22a",
+        "22b",
+        "22c",
+        "23",
+        "24a",
+        "24b",
+        "24c",
+        "24d",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30b",
+        "32b",
+        "34"
+      ],
+      "owns": [
+        "docs/notes/35a.md"
+      ],
+      "body": "GOAL: look at the whole film honestly and write the defect list. This patch changes no source file; its only output is `docs/notes/35a.md`.\n\nDO\n1. `npm run typecheck`, `npm run evidence:check`, `npm run honesty`, `npm run motion`, `npm run check`.\n2. `npm run sheets -- --from 0 --to 5099 --every 30` and read every sheet; then every scene at `--every 6`.\n3. For each scene check: first and last pose against HANDOFF; captions never over live UI text; every on-screen number traced to evidence (spot-check 20); hostile code never visible; G5 shown as skipped wherever gates are shown; no word from the honesty list; timing on beats; the cursor reaches real anchors.\n4. Write `docs/notes/35a.md`: a table `| id | where (frame) | what is wrong | fix | owner patch |`, severity high/medium/low, ordered by severity. Include the full output of `npm run motion` and `npm run honesty`.\nDo not fix anything here: the polish patch does.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "07-render"
+      ],
+      "checks": [
+        "npm run motion",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "35b",
+      "title": "Polish from the QA list",
+      "size": "M",
+      "needs": [
+        "35a"
+      ],
+      "owns": [
+        "docs/notes/35b.md"
+      ],
+      "body": "GOAL: fix the defects in `docs/notes/35a.md`, high and medium first.\n\nTHIS PATCH MAY EDIT ANY file under src/scenes, src/gfx, src/ui, src/state, src/config/copy and src/config/script, because every owner patch is finished. Do not edit handoff.ts, types.ts contracts, package.json, or the ledger. List every edited file with the defect id in `docs/notes/35b.md`. Re-run all checks of 35a at the end and paste the results. If a defect needs more than one session, copy it to `docs/notes/35b-leftovers.md` with a proposed new patch id (35c) for the maintainer to add.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "07-render"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run motion",
+        "npm run honesty",
+        "npm run check"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    },
+    {
+      "id": "36",
+      "title": "Release checklist and final render",
+      "size": "S",
+      "needs": [
+        "30b",
+        "33",
+        "35b"
+      ],
+      "owns": [
+        "docs/notes/36.md"
+      ],
+      "body": "GOAL: produce and verify the deliverables.\n\nDO: `npm run evidence:check`; `npm run render` (full film); `npm run submission`; verify `out/toolforge-film.mp4` with ffprobe (1920x1080, 30 fps, 170.0 s, H.264, AAC audio present, no black frames except the last 6); compare a full-render still at frames 120, 1380, 2620, 3480, 4800 with the Studio stills; run `npm run honesty` one last time. Write `docs/notes/36.md`: file sizes, sha256, ffprobe output, the evidence meta (ToolForge version, recording date, seed), and the three honesty statements the film makes (replay, G5, not measured). If anything fails, list it instead of marking the patch done.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "07-render"
+      ],
+      "checks": [
+        "npm run honesty",
+        "npm run render"
+      ],
+      "note": "",
+      "phase": "render and QA"
+    }
+  ]
+}

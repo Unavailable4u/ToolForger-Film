@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 27 of 48 done, 0 claimed.
+**Progress:** 27 of 48 done, 1 claimed.
 
 ## Parallel and ordered
 
@@ -60,7 +60,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04, 37 | done | shaikh-dotcom |
 | 07b | [GateRail motion](docs/patches/07b.md) | S | 07a, 37 | done | shaikh-dotcom |
 | 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15, 37 | done | shaikh-dotcom |
-| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34, 37 | ready |  |
+| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34, 37 | claimed | shaikh-dotcom |
 | 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34, 37 | ready |  |
 | 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34, 37 | ready |  |
 | 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | ready |  |

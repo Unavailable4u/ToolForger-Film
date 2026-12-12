@@ -24,7 +24,7 @@ function mixHex(a: string, b: string, t: number): string {
   return `rgb(${m(ar, br)},${m(ag, bg)},${m(ab, bb)})`;
 }
 
-const RULE_GRADIENT = `linear-gradient(90deg, ${theme.accent}, ${theme.accent2} 42%, transparent 82%)`;
+const RULE_GRADIENT = `linear-gradient(90deg, ${theme.accent}, ${theme.accent2} 60%, transparent 100%)`;
 
 export const DashHeader: React.FC<DashHeaderProps> = ({ route, highlight = 0, hoverIndex, version }) => {
   const hover = clamp01(highlight);
@@ -38,7 +38,7 @@ export const DashHeader: React.FC<DashHeaderProps> = ({ route, highlight = 0, ho
           alignItems: "center",
           justifyContent: "space-between",
           padding: `0 ${DASH_PARTS.pad}px`,
-          background: `linear-gradient(180deg, ${theme.raised}, ${theme.sheet} 42%)`,
+          background: theme.raised,
           fontFamily: fonts.sans,
         }}
       >
@@ -59,7 +59,7 @@ export const DashHeader: React.FC<DashHeaderProps> = ({ route, highlight = 0, ho
                       borderRadius: 4,
                       fontSize: 13,
                       fontWeight: 500,
-                      color: active ? theme.accent : mixHex(theme.ink3, theme.ink, h),
+                      color: active ? theme.ink : mixHex(theme.ink3, theme.ink, h),
                       background: alpha(theme.accent, 0.08 * h),
                     }}
                   >
@@ -102,7 +102,7 @@ export const DashHeader: React.FC<DashHeaderProps> = ({ route, highlight = 0, ho
               <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
             </svg>
           </div>
-          <span style={{ fontSize: 13, color: theme.ink3, whiteSpace: "nowrap" }}>{`v${version}`}</span>
+          <span style={{ fontFamily: fonts.mono, fontSize: 12, color: theme.ink3, whiteSpace: "nowrap" }}>{`v${version}`}</span>
         </div>
       </div>
       <div style={{ height: DASH_PARTS.hairlineH, background: RULE_GRADIENT, opacity: 0.7 }} />

@@ -12,7 +12,7 @@ export interface GridPaperProps {
 export const GridPaper: React.FC<GridPaperProps> = ({ perspective = false, tilt = 58, speed = 0, lines, opacity = 1 }) => {
   const frame = useCurrentFrame();
   const k = lines ?? (perspective ? 3 : 1);
-  const line = `rgba(255,32,82,${0.03 * k})`;
+  const line = alpha(theme.ink, 0.018 * k);
   const size = theme.gridSize;
   const offset = (frame * speed) % size;
   const glows =
@@ -45,8 +45,8 @@ export const GridPaper: React.FC<GridPaperProps> = ({ perspective = false, tilt 
           height: STAGE.h,
           perspective: 1000,
           perspectiveOrigin: "50% 30%",
-          maskImage: "linear-gradient(180deg, transparent 0%, #000 38%, #000 100%)",
-          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 38%, #000 100%)",
+          maskImage: `linear-gradient(180deg, transparent 0%, ${theme.ink} 38%, ${theme.ink} 100%)`,
+          WebkitMaskImage: `linear-gradient(180deg, transparent 0%, ${theme.ink} 38%, ${theme.ink} 100%)`,
         }}
       >
         <div

@@ -4,16 +4,11 @@ import { STAGE_BACKGROUND } from "../config/background";
 import { scrim, theme } from "../config/theme";
 import { TOTAL } from "../config/timeline";
 import { clamp01 } from "../lib/ease";
-import { StageGlow } from "./StageGlow";
 export const StageBackground: React.FC = () => {
   const frame = useCurrentFrame();
   const b = STAGE_BACKGROUND;
   if (b.src === null) {
-    return (
-      <div style={{ position: "absolute", inset: 0, background: theme.stageGradient, overflow: "hidden" }}>
-        <StageGlow />
-      </div>
-    );
+    return <div style={{ position: "absolute", inset: 0, background: theme.stageGradient, overflow: "hidden" }} />;
   }
   const k = 1 + b.drift * clamp01(frame / (TOTAL - 1));
   return (

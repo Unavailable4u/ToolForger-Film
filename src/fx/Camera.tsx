@@ -6,7 +6,7 @@ import { FPS, LOGICAL, STAGE, sceneAt } from "../config/timeline";
 import { clamp01, mapRange, signature } from "../lib/ease";
 import { rand } from "../lib/prng";
 import { spr } from "../lib/spring";
-import { veil } from "../config/theme";
+import { theme, veil } from "../config/theme";
 const ORIGIN = { x: STAGE.w / 2, y: STAGE.h / 2 } as const;
 interface Pose {
   cx: number;
@@ -197,7 +197,7 @@ export const Camera: React.FC<CameraProps> = ({ keyframes, dof = true, wideTilt,
   const state = getCameraState(frame, keyframes, fps, { wideTilt });
   const rx = Math.max(220, (state.focusW / 2) * 1.5);
   const ry = Math.max(140, (state.focusH / 2) * 1.5);
-  const hole = `radial-gradient(ellipse ${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% 50%, transparent 62%, #000 100%)`;
+  const hole = `radial-gradient(ellipse ${rx.toFixed(1)}px ${ry.toFixed(1)}px at 50% 50%, transparent 62%, ${theme.ink} 100%)`;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: STAGE.w, height: STAGE.h, overflow: "hidden" }}>
       <div

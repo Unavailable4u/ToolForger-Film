@@ -82,7 +82,7 @@ export const CompareStrip: React.FC<CompareStripProps> = ({ x, y, w, left, right
         <div style={{ display: "grid", gridTemplateColumns: columns, columnGap: 16, height: HEADER_H }}>
           <div />
           {[left, right].map((s, i) => (
-            <div key={i} style={{ ...side, fontFamily: fonts.serif, fontWeight: 700, fontSize: 40, color: theme.ink }}>
+            <div key={i} style={{ ...side, fontFamily: fonts.display, fontWeight: 700, fontSize: 40, color: theme.ink }}>
               {s.title}
             </div>
           ))}

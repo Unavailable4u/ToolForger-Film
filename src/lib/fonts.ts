@@ -1,24 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
-import { FAMILY_MONO, FAMILY_SANS, FAMILY_SERIF } from "../config/theme";
+import { FAMILY_DISPLAY, FAMILY_MONO, FAMILY_SANS } from "../config/theme";
 export interface FontSpec {
   family: string;
   file: string;
-  weight: "400" | "500" | "600" | "700";
+  weight: "200 900" | "400 900" | "400" | "500" | "600";
   style: "normal" | "italic";
 }
 export const FONT_FILES: readonly FontSpec[] = [
-  { family: FAMILY_SANS, file: "inter-latin-400-normal.woff2", weight: "400", style: "normal" },
-  { family: FAMILY_SANS, file: "inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-  { family: FAMILY_SANS, file: "inter-latin-600-normal.woff2", weight: "600", style: "normal" },
-  { family: FAMILY_SANS, file: "inter-latin-700-normal.woff2", weight: "700", style: "normal" },
-  { family: FAMILY_SERIF, file: "cmu-serif-500-roman.woff2", weight: "500", style: "normal" },
-  { family: FAMILY_SERIF, file: "cmu-serif-500-italic.woff2", weight: "500", style: "italic" },
-  { family: FAMILY_SERIF, file: "cmu-serif-700-roman.woff2", weight: "700", style: "normal" },
-  { family: FAMILY_SERIF, file: "cmu-serif-700-italic.woff2", weight: "700", style: "italic" },
-  { family: FAMILY_MONO, file: "cmu-typewriter-text-500-roman.woff2", weight: "500", style: "normal" },
-  { family: FAMILY_MONO, file: "cmu-typewriter-text-500-italic.woff2", weight: "500", style: "italic" },
-  { family: FAMILY_MONO, file: "cmu-typewriter-text-700-roman.woff2", weight: "700", style: "normal" },
+  { family: FAMILY_DISPLAY, file: "besley.woff2", weight: "400 900", style: "normal" },
+  { family: FAMILY_SANS, file: "source-serif.woff2", weight: "200 900", style: "normal" },
+  { family: FAMILY_SANS, file: "source-serif-italic.woff2", weight: "200 900", style: "italic" },
+  { family: FAMILY_MONO, file: "plex-mono-400.woff2", weight: "400", style: "normal" },
+  { family: FAMILY_MONO, file: "plex-mono-500.woff2", weight: "500", style: "normal" },
+  { family: FAMILY_MONO, file: "plex-mono-600.woff2", weight: "600", style: "normal" },
 ];
 let loading: Promise<void> | null = null;
 let warned = false;
@@ -39,8 +34,8 @@ export function loadFonts(): Promise<void> {
     if (failed > 0 && !warned) {
       warned = true;
       console.warn(
-        `[minilocker-film] ${failed} of ${FONT_FILES.length} CMU font files could not be loaded from public/fonts. ` +
-          `Falling back to Georgia and a system monospace font. Run "npm run assets" to install the real fonts.`,
+        `[toolforge-film] ${failed} of ${FONT_FILES.length} Besley, Source Serif, or Plex Mono font files could not be loaded from public/fonts. ` +
+          `Falling back to system serif and monospace fonts. Run "npm run assets" to check the font files.`,
       );
     }
   })();
@@ -49,7 +44,7 @@ export function loadFonts(): Promise<void> {
 export const FontsReady: React.FC<{
   children?: React.ReactNode;
 }> = ({ children }) => {
-  const [handle] = useState(() => delayRender("Loading CMU fonts"));
+  const [handle] = useState(() => delayRender("Loading ToolForge fonts"));
   useEffect(() => {
     let done = false;
     const release = () => {

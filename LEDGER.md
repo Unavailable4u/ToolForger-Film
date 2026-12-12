@@ -2,13 +2,13 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 18 of 47 done, 0 claimed.
+**Progress:** 19 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
 Patches in the same wave never depend on each other and own different files, so they can be built at the same time. A patch can start as soon as everything in its Needs column is done; it does not have to wait for the rest of the wave before it.
 
-**Longest ordered chain** (weighted by size): 00 → 02 → 04 → 05b → 16b → 16c → 25 → 30b → 35a → 35b → 36
+**Longest ordered chain** (weighted by size): 00 → 02 → 04 → 37 → 05b → 16b → 16c → 25 → 30b → 35a → 35b → 36
 
 ## Wave 0
 
@@ -42,71 +42,77 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | done |  |
 | 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | done |  |
-| 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15 | ready |  |
-| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34 | ready |  |
-| 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34 | ready |  |
-| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34 | ready |  |
 | 32a | [Render pipeline](docs/patches/32a.md) | M | 00, 34 | ready |  |
 
 ## Wave 3
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04 | ready |  |
-| 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04 | ready |  |
-| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04 | ready |  |
-| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04 | ready |  |
-| 07b | [GateRail motion](docs/patches/07b.md) | S | 07a | ready |  |
-| 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34 | ready |  |
+| 37 | [Paper dashboard reskin](docs/patches/37.md) | L | 01, 02, 03, 04, 07a, 08a, 08b, 09, 10, 11, 12, 13, 14 | done | reskin |
 
 ## Wave 4
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15 | blocked |  |
+| 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04, 37 | ready |  |
+| 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04, 37 | ready |  |
+| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04, 37 | ready |  |
+| 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04, 37 | ready |  |
+| 07b | [GateRail motion](docs/patches/07b.md) | S | 07a, 37 | ready |  |
+| 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15, 37 | ready |  |
+| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34, 37 | ready |  |
+| 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34, 37 | ready |  |
+| 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34, 37 | ready |  |
+| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | ready |  |
 
 ## Wave 5
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b | blocked |  |
+| 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15, 37 | blocked |  |
 
 ## Wave 6
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 22a | [S2a Find and write (600-899)](docs/patches/22a.md) | M | 11, 14, 16c, 34 | blocked |  |
-| 22b | [S2b Gates one to four (900-1199)](docs/patches/22b.md) | M | 07b, 16c, 34 | blocked |  |
-| 22c | [S2c Skip, contain, promote, run (1200-1499)](docs/patches/22c.md) | M | 07b, 16c, 34 | blocked |  |
-| 23 | [S3 Reuse (1500-1859)](docs/patches/23.md) | M | 11, 16c, 34 | blocked |  |
-| 24a | [S4a Poisoned file, caught at G1 (1860-2159)](docs/patches/24a.md) | M | 07b, 14, 16c, 34 | blocked |  |
-| 24b | [S4b The quiet variant (2160-2459)](docs/patches/24b.md) | M | 07b, 16c, 34 | blocked |  |
-| 24c | [S4c Decoys at G6 (2460-2759)](docs/patches/24c.md) | M | 08a, 08b, 16c, 34 | blocked |  |
-| 24d | [S4d The honest tool (2760-3059)](docs/patches/24d.md) | M | 07b, 14, 16c, 34 | blocked |  |
-| 25 | [S5 Session: blackjack_session (3060-3659)](docs/patches/25.md) | L | 07b, 10, 16c, 34 | blocked |  |
-| 26 | [S6 Ledger (3660-4079)](docs/patches/26.md) | L | 09, 16c, 34 | blocked |  |
-| 27 | [S7 Measured: what is not shown (4080-4439)](docs/patches/27.md) | M | 13, 16c, 34 | blocked |  |
+| 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | blocked |  |
 
 ## Wave 7
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | blocked |  |
-| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a | blocked |  |
+| 22a | [S2a Find and write (600-899)](docs/patches/22a.md) | M | 11, 14, 16c, 34, 37 | blocked |  |
+| 22b | [S2b Gates one to four (900-1199)](docs/patches/22b.md) | M | 07b, 16c, 34, 37 | blocked |  |
+| 22c | [S2c Skip, contain, promote, run (1200-1499)](docs/patches/22c.md) | M | 07b, 16c, 34, 37 | blocked |  |
+| 23 | [S3 Reuse (1500-1859)](docs/patches/23.md) | M | 11, 16c, 34, 37 | blocked |  |
+| 24a | [S4a Poisoned file, caught at G1 (1860-2159)](docs/patches/24a.md) | M | 07b, 14, 16c, 34, 37 | blocked |  |
+| 24b | [S4b The quiet variant (2160-2459)](docs/patches/24b.md) | M | 07b, 16c, 34, 37 | blocked |  |
+| 24c | [S4c Decoys at G6 (2460-2759)](docs/patches/24c.md) | M | 08a, 08b, 16c, 34, 37 | blocked |  |
+| 24d | [S4d The honest tool (2760-3059)](docs/patches/24d.md) | M | 07b, 14, 16c, 34, 37 | blocked |  |
+| 25 | [S5 Session: blackjack_session (3060-3659)](docs/patches/25.md) | L | 07b, 10, 16c, 34, 37 | blocked |  |
+| 26 | [S6 Ledger (3660-4079)](docs/patches/26.md) | L | 09, 16c, 34, 37 | blocked |  |
+| 27 | [S7 Measured: what is not shown (4080-4439)](docs/patches/27.md) | M | 13, 16c, 34, 37 | blocked |  |
 
 ## Wave 8
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34 | blocked |  |
+| 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | blocked |  |
+| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37 | blocked |  |
 
 ## Wave 9
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 35b | [Polish from the QA list](docs/patches/35b.md) | M | 35a | blocked |  |
+| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37 | blocked |  |
 
 ## Wave 10
+
+| Patch | Title | Size | Needs | State | Claim |
+| --- | --- | --- | --- | --- | --- |
+| 35b | [Polish from the QA list](docs/patches/35b.md) | M | 35a | blocked |  |
+
+## Wave 11
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |

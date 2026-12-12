@@ -22,7 +22,7 @@ export const DashWindow: React.FC<DashWindowProps> = ({ route, hoverIndex, hover
       width: DASH.w,
       height: DASH.h,
       boxSizing: "border-box",
-      borderRadius: 14,
+      borderRadius: 12,
       overflow: "hidden",
       display: "flex",
       flexDirection: "column",
@@ -38,6 +38,7 @@ export const DashWindow: React.FC<DashWindowProps> = ({ route, hoverIndex, hover
         height: DASH.h - DASH_PARTS.headerH - DASH_PARTS.hairlineH,
         boxSizing: "border-box",
         padding: DASH_PARTS.pad,
+        background: theme.paper,
         backgroundImage: theme.appBackground,
         backgroundSize: theme.appBackgroundSize,
       }}

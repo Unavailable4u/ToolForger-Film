@@ -45,7 +45,6 @@ export const Glow: React.FC<GlowProps> = ({
         pointerEvents: "none",
         background: `radial-gradient(circle, ${color} 0%, transparent 68%)`,
         opacity: o,
-        mixBlendMode: "screen",
       }}
     />
   );

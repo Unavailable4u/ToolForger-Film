@@ -56,7 +56,7 @@ export const Tile: React.FC<TileProps> = ({ x, y, w, h, title, sub, tone, state,
         border: `2px ${empty || tone === "warn" ? "dashed" : "solid"} ${border}`,
         backgroundColor: empty ? "transparent" : theme.raised,
         backgroundImage: tone === "bad" ? hatch() : undefined,
-        boxShadow: found ? `0 0 36px ${alpha(theme.accent, 0.4)}, ${theme.liftShadow}` : empty ? undefined : theme.panelShadow,
+        boxShadow: empty ? undefined : theme.panelShadow,
         opacity: state === "dim" ? 0.45 : 1,
         overflow: "hidden",
       }}

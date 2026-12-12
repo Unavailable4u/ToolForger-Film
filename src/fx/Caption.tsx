@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { fonts, halo, layout, theme, type } from "../config/theme";
+import { fonts, layout, theme, type } from "../config/theme";
 import { STAGE } from "../config/timeline";
 import { SERIF_ADVANCE, checkRange, estimateWidth, inOut, splitHighlight } from "./util";
 export interface CaptionProps {
@@ -68,25 +68,23 @@ export const Caption: React.FC<CaptionProps> = ({ text, highlight, sub, startFra
           i,
           fontSize,
           {
-            fontFamily: fonts.serif,
+            fontFamily: fonts.display,
             fontWeight: 700,
             fontSize,
             letterSpacing: "-0.01em",
             color: theme.ink,
             whiteSpace: "nowrap",
-            textShadow: `0 2px 28px ${halo(0.65)}, 0 1px 2px ${halo(0.5)}`,
           },
         ),
       )}
       {sub
         ? row(sub, subLineIn, subSize, {
-            fontFamily: fonts.mono,
+            fontFamily: fonts.serif,
             fontWeight: 500,
             fontSize: subSize,
             letterSpacing: "0.02em",
             color: theme.ink2,
             whiteSpace: "nowrap",
-            textShadow: `0 1px 12px ${halo(0.7)}`,
           })
         : null}
     </div>

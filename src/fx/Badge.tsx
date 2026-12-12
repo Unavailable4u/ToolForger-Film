@@ -1,5 +1,5 @@
 import React from "react";
-import { alpha, edgeLight, fonts, glassDeep, shade, theme } from "../config/theme";
+import { alpha, fonts, theme } from "../config/theme";
 import { clamp01, signature } from "../lib/ease";
 export type BadgeTone = "accent" | "ok" | "bad" | "warn" | "info" | "mute";
 export interface BadgeProps {
@@ -40,14 +40,13 @@ export const Badge: React.FC<BadgeProps> = ({ label, tone = "accent", pulse = 1,
         height: fs * 1.9,
         padding: `0 ${fs * 0.75}px`,
         borderRadius: fs * 1.0,
-        border: `1px solid ${alpha(c, 0.55)}`,
-        background: `linear-gradient(180deg, ${alpha(c, 0.16)}, ${alpha(c, 0.06)}), ${glassDeep(0.7)}`,
-        boxShadow: `0 8px 24px -12px ${shade(0.8)}, 0 1px 0 ${edgeLight(0.06)} inset`,
+        border: `1px solid ${alpha(c, 0.42)}`,
+        background: tone === "mute" ? theme.sheet : alpha(c, 0.08),
         fontFamily: fonts.mono,
-        fontWeight: 700,
+        fontWeight: 600,
         fontSize: fs,
         letterSpacing: "0.04em",
-        color: tone === "mute" ? theme.ink2 : theme.ink,
+        color: tone === "mute" ? theme.ink3 : c,
         whiteSpace: "nowrap",
         clipPath: `inset(0 ${(1 - r) * 100}% 0 0 round ${fs}px)`,
         WebkitClipPath: `inset(0 ${(1 - r) * 100}% 0 0 round ${fs}px)`,
@@ -65,7 +64,7 @@ export const Badge: React.FC<BadgeProps> = ({ label, tone = "accent", pulse = 1,
               marginLeft: -(dotSize * (1.6 + 1.4 * p)) / 2,
               marginTop: -(dotSize * (1.6 + 1.4 * p)) / 2,
               borderRadius: "50%",
-              background: alpha(c, 0.35 * (1 - 0.6 * p)),
+              background: alpha(c, 0.16 * (1 - 0.4 * p)),
             }}
           />
           <span
@@ -74,8 +73,7 @@ export const Badge: React.FC<BadgeProps> = ({ label, tone = "accent", pulse = 1,
               inset: 0,
               borderRadius: "50%",
               background: c,
-              opacity: 0.6 + 0.4 * p,
-              boxShadow: `0 0 ${6 + 8 * p}px ${alpha(c, 0.7)}`,
+              opacity: 0.75 + 0.25 * p,
             }}
           />
         </span>

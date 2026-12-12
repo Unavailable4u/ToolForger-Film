@@ -183,10 +183,9 @@ export const Cursor: React.FC<CursorProps> = ({ waypoints, size = 26, zoom }) =>
             opacity: s.opacity,
             transform: `scale(${s.scale})`,
             transformOrigin: "0 0",
-            filter: `drop-shadow(0 ${2 * k}px ${5 * k}px rgba(0,0,0,.55)) drop-shadow(0 ${0.5 * k}px ${1 * k}px rgba(0,0,0,.7))`,
           }}
         >
-          <path d={ARROW_PATH} fill="#ffffff" stroke="rgba(10,10,12,.85)" strokeWidth={1.1} strokeLinejoin="round" />
+          <path d={ARROW_PATH} fill={theme.ink} stroke={theme.raised} strokeWidth={1.1} strokeLinejoin="round" />
         </svg>
       ) : null}
     </div>

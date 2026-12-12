@@ -36,7 +36,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ title, badge, ch
       height: TERMINAL.h,
       background: theme.termBg,
       border: `${BORDER}px solid ${theme.rule2}`,
-      borderRadius: 14,
+      borderRadius: 12,
       boxShadow: theme.panelShadow,
       overflow: "hidden",
       fontFamily: fonts.mono,
@@ -50,7 +50,7 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ title, badge, ch
         alignItems: "center",
         gap: 7,
         padding: "0 14px",
-        background: theme.sheet,
+        background: theme.raised,
         borderBottom: `1px solid ${theme.rule}`,
       }}
     >
@@ -76,7 +76,8 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({ title, badge, ch
           style={{
             flex: "none",
             padding: "2px 8px",
-            borderRadius: 10,
+            borderRadius: 999,
+            background: theme.warnWash,
             border: `1px solid ${alpha(theme.warn, 0.6)}`,
             color: theme.warn,
             fontSize: 11,

@@ -80,7 +80,7 @@ export const GateStrip: React.FC<GateStripProps> = ({ states, active = 0, compac
               justifyContent: "center",
               gap: compact ? 4 : 6,
               padding: compact ? "6px 4px" : "10px 6px",
-              borderRadius: 6,
+              borderRadius: 10,
               borderColor: l.border,
               borderStyle: l.borderStyle,
               borderWidth: l.borderWidth,

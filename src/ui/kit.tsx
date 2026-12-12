@@ -26,10 +26,11 @@ export const Chip: React.FC<{ tone: Tone; children?: React.ReactNode }> = ({ ton
         display: "inline-flex",
         alignItems: "center",
         fontFamily: fonts.sans,
-        fontSize: 12,
-        fontWeight: 500,
+        gap: 6,
+        fontSize: 13,
+        fontWeight: 600,
         lineHeight: 1,
-        padding: "4px 10px",
+        padding: "5px 10px",
         borderRadius: 999,
         border: `1px solid ${t.border}`,
         color: t.fg,
@@ -38,6 +39,7 @@ export const Chip: React.FC<{ tone: Tone; children?: React.ReactNode }> = ({ ton
         whiteSpace: "nowrap",
       }}
     >
+      <span style={{ width: 6, height: 6, borderRadius: "50%", background: t.fg, flex: "none" }} />
       {children}
     </span>
   );
@@ -52,15 +54,16 @@ export const Card: React.FC<{ title?: string; children?: React.ReactNode; pad?: 
     style={{
       background: theme.raised,
       border: `1px solid ${theme.rule}`,
-      borderRadius: 8,
+      borderRadius: 12,
       padding: pad,
       fontFamily: fonts.sans,
       color: theme.ink,
       boxSizing: "border-box",
+      boxShadow: theme.panelShadow,
     }}
   >
     {title !== undefined && (
-      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: theme.ink, marginBottom: 12 }}>{title}</div>
+      <div style={{ fontFamily: fonts.display, fontSize: 18, fontWeight: 700, lineHeight: 1.2, color: theme.ink, marginBottom: 12 }}>{title}</div>
     )}
     {children}
   </div>
@@ -70,15 +73,15 @@ export type BtnKind = "primary" | "ghost" | "danger";
 
 const BTN: Record<BtnKind, { idle: React.CSSProperties; pressed: React.CSSProperties }> = {
   primary: {
-    idle: { borderColor: theme.accent, color: theme.accent, background: theme.raised, fontWeight: 500 },
-    pressed: { borderColor: theme.accent, color: theme.onAccent, background: theme.accent, fontWeight: 500 },
+    idle: { borderColor: theme.accent, color: theme.onAccent, background: theme.accent, fontWeight: 600 },
+    pressed: { borderColor: theme.accent2, color: theme.onAccent, background: theme.accent2, fontWeight: 600 },
   },
   ghost: {
     idle: { borderColor: theme.rule, color: theme.ink, background: theme.raised, fontWeight: 400 },
     pressed: {
-      borderColor: theme.accentInk,
+      borderColor: theme.accent,
       color: theme.ink,
-      background: alpha(theme.accent, 0.08),
+      background: alpha(theme.accent, 0.06),
       fontWeight: 400,
     },
   },
@@ -101,8 +104,8 @@ export const Btn: React.FC<{ kind: BtnKind; children?: React.ReactNode; pressed?
       fontFamily: fonts.sans,
       fontSize: 15,
       lineHeight: 1.2,
-      padding: "7px 14px",
-      borderRadius: 6,
+      padding: "8px 16px",
+      borderRadius: 10,
       borderWidth: 1,
       borderStyle: "solid",
       whiteSpace: "nowrap",
@@ -120,8 +123,8 @@ export const Meter: React.FC<{ value: number; tone: Tone }> = ({ value, tone }) 
   return (
     <div
       style={{
-        height: 10,
-        borderRadius: 999,
+      height: 12,
+      borderRadius: 8,
         background: theme.sunken,
         border: `1px solid ${theme.rule}`,
         overflow: "hidden",
@@ -181,10 +184,12 @@ export const Table: React.FC<{
               key={i}
               style={{
                 ...cellBase,
-                fontWeight: 600,
+                fontFamily: fonts.serif,
+                fontStyle: "italic",
+                fontWeight: 400,
                 fontSize: dense ? 12 : 13,
                 color: theme.ink3,
-                background: alpha(theme.paper, 0.3),
+                background: theme.sheet,
                 whiteSpace: "nowrap",
               }}
             >
@@ -237,12 +242,12 @@ export const Pill: React.FC<{ children?: React.ReactNode }> = ({ children }) => 
       display: "inline-flex",
       alignItems: "center",
       fontFamily: fonts.sans,
-      fontSize: 12,
+      fontSize: 13,
       lineHeight: 1,
-      padding: "4px 10px",
+      padding: "5px 10px",
       borderRadius: 999,
       background: theme.sunken,
-      border: `1px solid ${theme.rule2}`,
+      border: `1px solid ${theme.rule}`,
       color: theme.ink2,
       whiteSpace: "nowrap",
     }}

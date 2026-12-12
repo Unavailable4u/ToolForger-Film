@@ -42,7 +42,7 @@ export const LimitsCard: React.FC<LimitsCardProps> = ({ x, y, w, heading, limits
         opacity: clamp01(shown),
       }}
     >
-      <div style={{ fontFamily: fonts.serif, fontWeight: 700, fontSize: 36, lineHeight: 1.25, color: theme.ink, marginBottom: 20 }}>
+      <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 36, lineHeight: 1.25, color: theme.ink, marginBottom: 20 }}>
         {heading}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: 32, rowGap: 12 }}>

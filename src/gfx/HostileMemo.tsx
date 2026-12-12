@@ -109,7 +109,6 @@ export const HostileMemo: React.FC<HostileMemoProps> = ({ frame, x, y, w, column
                       border: `2px solid ${alpha(theme.bad, 0.25 + 0.65 * hp)}`,
                       backgroundColor: theme.badWash,
                       backgroundImage: hatch(theme.bad, 0.2),
-                      boxShadow: `0 0 ${(24 * hp).toFixed(2)}px ${alpha(theme.bad, 0.35 * hp)}`,
                       fontFamily: fonts.mono,
                       fontSize: 22,
                       fontWeight: value === null ? 700 : 500,

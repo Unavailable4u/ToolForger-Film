@@ -12,7 +12,7 @@ export const Wordmark: React.FC<WordmarkProps> = ({ size, mark }) => (
     {mark && <Mark size={size} />}
     <span
       style={{
-        fontFamily: fonts.serif,
+        fontFamily: fonts.display,
         fontWeight: 700,
         fontSize: size,
         lineHeight: 1,
@@ -20,7 +20,7 @@ export const Wordmark: React.FC<WordmarkProps> = ({ size, mark }) => (
         whiteSpace: "nowrap",
       }}
     >
-      ToolForge
+      Tool<i style={{ color: theme.accent, fontStyle: "normal" }}>Forge</i>
     </span>
   </div>
 );

@@ -92,7 +92,7 @@ export const KineticText: React.FC<KineticTextProps> = ({
   const ulFrames = underline?.frames ?? 18;
   const ulP = underline ? signature(clamp01((frame - (allInDone + ulDelay)) / ulFrames)) : 0;
   const ulOut = endFrame === undefined ? 0 : signature(clamp01((frame - (endFrame - OUT_FRAMES)) / OUT_FRAMES));
-  const fam = family === "mono" ? fonts.mono : fonts.serif;
+  const fam = family === "mono" ? fonts.mono : fonts.display;
   const pad = fontSize * 0.16;
   return (
     <div
@@ -149,7 +149,6 @@ export const KineticText: React.FC<KineticTextProps> = ({
                         height: Math.max(3, fontSize * 0.045),
                         borderRadius: 2,
                         background: theme.accent,
-                        boxShadow: `0 0 ${fontSize * 0.22}px ${alpha(theme.accent, 0.55)}`,
                         transformOrigin: "0 50%",
                         transform: `scaleX(${ulP * (1 - ulOut)})`,
                       }}

@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import type { CameraKeyframe } from "../config/camera";
 import { focusRect, type FocusName } from "../config/focus";
-import { alpha, edgeLight, fonts, glass, glassBad, hair, layout, shade, theme, type } from "../config/theme";
+import { alpha, fonts, layout, theme, type } from "../config/theme";
 import { STAGE } from "../config/timeline";
 import { clamp01, signature } from "../lib/ease";
 import { spr } from "../lib/spring";
@@ -223,17 +223,11 @@ export const Callout: React.FC<CalloutProps> = ({
   const len = Math.hypot(c.x - d.x, c.y - d.y);
   const tone =
     variant === "ok"
-      ? { line: theme.ok, text: theme.okInk, border: alpha(theme.okB, 0.55), dot: theme.ok }
+      ? { line: theme.ok, text: theme.ok, border: alpha(theme.ok, 0.5), dot: theme.ok }
       : variant === "flag"
         ? { line: theme.bad, text: theme.ink, border: alpha(theme.bad, 0.6), dot: theme.bad }
-        : { line: theme.ink2, text: theme.ink, border: hair(0.16), dot: theme.ink };
-  const base = `linear-gradient(180deg, ${edgeLight(0.1)}, ${edgeLight(0.03)})`;
-  const fill =
-    variant === "ok"
-      ? `${base}, linear-gradient(135deg, ${alpha(theme.okA, 0.4)}, ${alpha(theme.okB, 0.14)}), ${glass(0.74)}`
-      : variant === "flag"
-        ? `${theme.hatchBad}, linear-gradient(180deg, ${alpha(theme.bad, 0.16)}, ${alpha(theme.bad, 0.08)}), ${glassBad(0.78)}`
-        : `${base}, ${glass(0.72)}`;
+        : { line: theme.ink2, text: theme.ink, border: theme.rule2, dot: theme.accent };
+  const fill = variant === "ok" ? theme.okWash : variant === "flag" ? theme.badWash : theme.raised;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: STAGE.w, height: STAGE.h, pointerEvents: "none" }}>
       <svg width={STAGE.w} height={STAGE.h} style={{ position: "absolute", left: 0, top: 0 }}>
@@ -272,9 +266,8 @@ export const Callout: React.FC<CalloutProps> = ({
             borderRadius: 12,
             border: `1px solid ${tone.border}`,
             background: fill,
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            boxShadow: `0 10px 30px -12px ${shade(0.8)}, 0 1px 0 ${edgeLight(0.08)} inset`,
+            backgroundImage: variant === "flag" ? theme.hatchBad : undefined,
+            boxShadow: theme.panelShadow,
             color: tone.text,
             fontFamily: mono ? fonts.mono : fonts.serif,
             fontStyle: mono ? "normal" : "italic",

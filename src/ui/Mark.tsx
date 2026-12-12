@@ -1,12 +1,12 @@
 import React from "react";
-import { alpha, theme } from "../config/theme";
+import { theme } from "../config/theme";
 
 export interface MarkProps {
   size: number;
   glow?: boolean;
 }
 
-export const Mark: React.FC<MarkProps> = ({ size, glow }) => (
+export const Mark: React.FC<MarkProps> = ({ size }) => (
   <svg
     width={size}
     height={size}
@@ -15,13 +15,10 @@ export const Mark: React.FC<MarkProps> = ({ size, glow }) => (
     style={{
       display: "block",
       flexShrink: 0,
-      overflow: "visible",
-      filter: glow ? `drop-shadow(0 0 ${size * 0.22}px ${alpha(theme.accent, 0.6)})` : undefined,
     }}
   >
-    <rect width="32" height="32" rx="7" fill={theme.accent} />
-    <path d="M11 11h10v10H11z" stroke={theme.paper} strokeWidth="2" />
-    <path d="M16 8l8 8-8 8-8-8z" stroke={theme.paper} strokeWidth="1.8" />
-    <circle cx="16" cy="16" r="2.6" fill={theme.paper} />
+    <path d="M31 16 23.5 29h-15L1 16 8.5 3h15z" fill={theme.ink} />
+    <path d="M7 11h18v4c-4 0-6 2-6 4v2h3v3H10v-3h3v-2c0-2-2-4-6-4z" fill={theme.raised} />
+    <path d="M9 8h14" stroke={theme.accent} strokeWidth="2.4" strokeLinecap="round" />
   </svg>
 );

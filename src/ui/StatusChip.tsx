@@ -20,13 +20,14 @@ export const StatusChip: React.FC<{ status: ToolStatus }> = ({ status }) => {
       style={{
         display: "inline-flex",
         alignItems: "center",
+        gap: 6,
         fontFamily: fonts.sans,
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: 600,
         fontVariantCaps: "all-small-caps",
         letterSpacing: "0.06em",
         lineHeight: 1,
-        padding: "4px 10px",
+        padding: "5px 10px",
         borderRadius: 999,
         border: `1px solid ${t.border}`,
         color: t.fg,
@@ -35,6 +36,7 @@ export const StatusChip: React.FC<{ status: ToolStatus }> = ({ status }) => {
         whiteSpace: "nowrap",
       }}
     >
+      <span style={{ width: 6, height: 6, borderRadius: "50%", background: t.fg, flex: "none" }} />
       {status.replace(/_/g, " ")}
     </span>
   );

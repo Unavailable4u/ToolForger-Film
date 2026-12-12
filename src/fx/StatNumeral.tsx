@@ -58,7 +58,7 @@ export const StatNumeral: React.FC<StatNumeralProps> = ({
         display: "inline-flex",
         alignItems: "baseline",
         gap: size * 0.12,
-        fontFamily: fonts.mono,
+        fontFamily: fonts.display,
         fontWeight: 700,
         fontSize: size,
         lineHeight: 1,

@@ -7,7 +7,6 @@ import { Camera, getCameraState } from "./fx/Camera";
 import { Cursor } from "./fx/Cursor";
 import { Grain } from "./fx/Grain";
 import { StageBackground } from "./fx/StageBackground";
-import { Vignette } from "./fx/Vignette";
 import { ForgeDesk } from "./ui/ForgeDesk";
 import { FILM_CAMERA, FILM_CURSOR, SCENE_MODULES, deskLookAt, deskRevealAt } from "./scenes";
 import { FilmAudio } from "./audio/FilmAudio";
@@ -16,7 +15,7 @@ const Stage: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { width } = useVideoConfig();
   const scale = width / STAGE.w;
   return (
-    <AbsoluteFill style={{ background: "#000" }}>
+    <AbsoluteFill style={{ background: theme.paper }}>
       <div
         style={{
           position: "relative",
@@ -74,7 +73,6 @@ export const ToolForgeFilm: React.FC = () => {
           return <Overlay key={id} frame={frame} />;
         })}
         <Grain />
-        <Vignette />
       </Stage>
       <FilmAudio />
     </FontsReady>

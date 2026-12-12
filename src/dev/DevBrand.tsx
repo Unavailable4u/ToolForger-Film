@@ -35,10 +35,6 @@ export const DevBrand: React.FC = () => (
             <div style={label}>{size}</div>
           </div>
         ))}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
-          <Mark size={160} glow />
-          <div style={label}>160 glow</div>
-        </div>
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <Wordmark size={24} mark />

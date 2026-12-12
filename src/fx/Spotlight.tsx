@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { STAGE } from "../config/timeline";
 import { clamp01, signature } from "../lib/ease";
+import { alpha, theme } from "../config/theme";
 export interface SpotlightProps {
   startFrame: number;
   durationFrames?: number;
@@ -54,10 +55,8 @@ export const Spotlight: React.FC<SpotlightProps> = ({
           width: bandW,
           height: rect.h * 1.5,
           transform: `skewX(${-angle}deg)`,
-          background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,1) 50%, rgba(255,255,255,0))",
+          background: `linear-gradient(90deg, transparent, ${alpha(theme.warn, 0.18)} 50%, transparent)`,
           opacity: intensity * envelope,
-          mixBlendMode: "soft-light",
-          filter: "blur(6px)",
         }}
       />
     </div>

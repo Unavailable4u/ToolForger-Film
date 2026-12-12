@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { edgeLight, fonts, shade, theme } from "../config/theme";
+import { fonts, shade, theme } from "../config/theme";
 import { clamp01 } from "../lib/ease";
 import { spr } from "../lib/spring";
 export interface KeyCapProps {
@@ -48,8 +48,8 @@ export const KeyCap: React.FC<KeyCapProps> = ({ label, startFrame = 0, pressAt =
           padding: `0 ${size * 0.6}px`,
           borderRadius: size * 0.34,
           border: `1px solid ${theme.rule2}`,
-          background: `linear-gradient(180deg, ${theme.raised}, ${theme.sheet})`,
-          boxShadow: `0 ${depth}px 0 ${theme.rule2}, 0 ${depth + 10}px 20px -8px ${shade(0.8)}, 0 1px 0 ${edgeLight(0.07)} inset`,
+          background: theme.raised,
+          boxShadow: `0 ${depth}px 0 ${theme.rule2}, 0 ${depth + 4}px 8px -3px ${shade(0.14)}`,
           transform: `translateY(${dip}px)`,
           fontFamily: fonts.mono,
           fontWeight: 700,

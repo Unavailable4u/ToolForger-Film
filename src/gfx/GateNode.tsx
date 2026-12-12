@@ -72,8 +72,8 @@ export const GateNode: React.FC<GateNodeProps> = ({ gate, state, x, y, size, lab
   const p = Math.max(0, Math.min(1, pulse));
   const width = Math.round(size * 2);
   const shadows: string[] = [];
-  if (active) shadows.push(`0 0 0 8px ${alpha(theme.accent, 0.4)}`);
-  if (running) shadows.push(`0 0 0 ${4 + p * 12}px ${alpha(theme.info, 0.35 * (1 - p))}`);
+  if (active) shadows.push(`0 0 0 2px ${alpha(theme.accent, 0.28)}`);
+  if (running) shadows.push(`0 0 0 ${1 + p}px ${alpha(theme.info, 0.24 * (1 - p))}`);
   const name = label ?? gateInfo(gate).name;
 
   return (
@@ -96,7 +96,8 @@ export const GateNode: React.FC<GateNodeProps> = ({ gate, state, x, y, size, lab
           width: size,
           height: size,
           boxSizing: "border-box",
-          borderRadius: "50%",
+          borderRadius: gate === "G7" ? "50%" : 8,
+          clipPath: gate === "G7" ? undefined : "polygon(25% 6%, 75% 6%, 99% 50%, 75% 94%, 25% 94%, 1% 50%)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

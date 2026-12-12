@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 21 of 48 done, 0 claimed.
+**Progress:** 21 of 48 done, 1 claimed.
 
 ## Parallel and ordered
 
@@ -56,7 +56,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 05a | [Registry and Approvals pages](docs/patches/05a.md) | M | 02, 04, 37 | done | copilot |
 | 05b | [Version page and Blast panel](docs/patches/05b.md) | L | 02, 04, 37 | done | copilot |
-| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04, 37 | ready |  |
+| 06a | [Sessions and Wanted pages](docs/patches/06a.md) | M | 02, 04, 37 | claimed | copilot |
 | 06b | [Attack Lab and Benchmark pages](docs/patches/06b.md) | M | 02, 04, 37 | ready |  |
 | 07b | [GateRail motion](docs/patches/07b.md) | S | 07a, 37 | ready |  |
 | 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15, 37 | ready |  |

@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 26 of 48 done, 0 claimed.
+**Progress:** 26 of 48 done, 1 claimed.
 
 ## Parallel and ordered
 
@@ -75,7 +75,7 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | ready |  |
+| 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | claimed | shaikh-dotcom |
 
 ## Wave 7
 

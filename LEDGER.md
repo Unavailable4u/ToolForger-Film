@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 2 of 47 done, 0 claimed.
+**Progress:** 3 of 47 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -21,7 +21,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 01 | [Brand: Mark, gate glyphs, asset check](docs/patches/01.md) | S | 00 | done |  |
-| 02 | [Dashboard kit and GateStrip](docs/patches/02.md) | M | 00 | ready |  |
+| 02 | [Dashboard kit and GateStrip](docs/patches/02.md) | M | 00 | done |  |
 | 03 | [Terminal window, view and line formatter](docs/patches/03.md) | L | 00 | ready |  |
 | 08a | [SandboxBox](docs/patches/08a.md) | S | 00 | ready |  |
 | 08b | [DecoyRack](docs/patches/08b.md) | S | 00 | ready |  |
@@ -40,7 +40,7 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | blocked |  |
+| 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | ready |  |
 | 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | ready |  |
 | 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15 | blocked |  |
 | 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34 | blocked |  |

@@ -50,10 +50,11 @@ const Caret: React.FC<{ on: boolean }> = ({ on }) => (
   />
 );
 
-const Row: React.FC<{ kind: TermKind; runs: readonly TermRun[]; caret?: boolean; on: boolean }> = ({ kind, runs, caret, on }) => {
+const Row: React.FC<{ kind: TermKind; runs: readonly TermRun[]; caret?: boolean; on: boolean; anchor?: string }> = ({ kind, runs, caret, on, anchor }) => {
   const mark = MARKS[kind];
   return (
     <div
+      data-anchor={anchor}
       style={{
         boxSizing: "border-box",
         height: TERMINAL_PARTS.lineH,
@@ -75,12 +76,14 @@ const Row: React.FC<{ kind: TermKind; runs: readonly TermRun[]; caret?: boolean;
 
 export const TerminalView: React.FC<TerminalViewProps> = ({ lines, cursor, scroll, typing }) => {
   const rows: React.ReactNode[] = [];
-  for (const line of lines) {
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex];
     const isTyping = typing !== undefined && typing.lineId === line.id;
     const runs = isTyping ? truncateRuns(line.runs, typing.chars) : line.runs;
     const wrapped = wrapRuns(runs, TERM_COLS);
     wrapped.forEach((row, i) => {
-      rows.push(<Row key={`${line.id}:${i}`} kind={line.kind} runs={row} caret={isTyping && i === wrapped.length - 1} on={cursor === 1} />);
+      const isTail = lineIndex === lines.length - 1 && i === wrapped.length - 1;
+      rows.push(<Row key={`${line.id}:${i}`} kind={line.kind} runs={row} caret={isTyping && i === wrapped.length - 1} on={cursor === 1} anchor={isTail ? "terminal:tail" : undefined} />);
     });
   }
   return (

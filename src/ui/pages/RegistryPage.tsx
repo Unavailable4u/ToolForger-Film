@@ -78,8 +78,9 @@ export const RegistryPage: React.FC<RegistryPageProps> = ({ rows, selected, reve
             widths={columns}
             rows={visible.map((row, i) => {
               const opacity = i === visible.length - 1 ? Math.max(0, Math.min(1, amount - i)) : 1;
+              const rowAnchor = rows.length < 6 && i === rows.length - 1 ? `row:${i} row:5` : `row:${i}`;
               return [
-                <span key="name" style={{ fontWeight: 600, opacity, boxShadow: selected === row.name ? `inset 3px 0 ${theme.accent}` : undefined, paddingLeft: selected === row.name ? 6 : 0 }}>{row.name}</span>,
+                <span key="name" data-anchor={rowAnchor} style={{ fontWeight: 600, opacity, boxShadow: selected === row.name ? `inset 3px 0 ${theme.accent}` : undefined, paddingLeft: selected === row.name ? 6 : 0 }}>{row.name}</span>,
                 <span key="kind" style={{ opacity }}>{row.kind}</span>,
                 <span key="active" style={{ opacity }}>{row.activeVersion ? <Mono>{row.activeVersion}</Mono> : <span style={{ color: theme.ink3 }}>none</span>}</span>,
                 <span key="versions" style={{ display: "flex", flexWrap: "wrap", gap: 4, opacity }}>

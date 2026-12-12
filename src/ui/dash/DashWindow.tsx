@@ -15,6 +15,7 @@ export interface DashWindowProps {
 
 export const DashWindow: React.FC<DashWindowProps> = ({ route, hoverIndex, hoverAmount = 0, version, scrollY = 0, children }) => (
   <div
+    data-anchor="dash:center"
     style={{
       position: "absolute",
       left: DASH.x,

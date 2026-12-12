@@ -51,6 +51,7 @@ export const DashHeader: React.FC<DashHeaderProps> = ({ route, highlight = 0, ho
               return (
                 <div
                   key={item.route}
+                  data-anchor={`nav:${item.route}`}
                   style={{ position: "relative", display: "flex", alignItems: "center", whiteSpace: "nowrap" }}
                 >
                   <span

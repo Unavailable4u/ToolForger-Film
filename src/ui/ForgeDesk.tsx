@@ -1,26 +1,28 @@
 import React from "react";
-import { DASH, DESK, TERMINAL } from "../config/layout";
-import { fonts, theme } from "../config/theme";
+import { DESK, TERMINAL } from "../config/layout";
+import { FILM_SCRIPT } from "../config/script";
+import type { PartScript } from "../config/script/types";
+import { fonts } from "../config/theme";
+import { useFilmState } from "../state/useFilmState";
+import { DashView } from "./DashView";
+import { TerminalView } from "./terminal/TerminalView";
+import { TerminalWindow } from "./terminal/TerminalWindow";
 
 export interface ForgeDeskProps {
   frame: number;
+  script?: PartScript;
 }
 
-const pane = (r: { x: number; y: number; w: number; h: number }): React.CSSProperties => ({
-  position: "absolute",
-  left: r.x,
-  top: r.y,
-  width: r.w,
-  height: r.h,
-  borderRadius: 14,
-  border: `1px solid ${theme.rule2}`,
-  boxShadow: theme.panelShadow,
-  overflow: "hidden",
-});
-
-export const ForgeDesk: React.FC<ForgeDeskProps> = () => (
-  <div style={{ position: "absolute", left: 0, top: 0, width: DESK.w, height: DESK.h, fontFamily: fonts.sans }}>
-    <div style={{ ...pane(TERMINAL), background: theme.termBg }} />
-    <div style={{ ...pane(DASH), background: theme.paper }} />
-  </div>
-);
+export const ForgeDesk: React.FC<ForgeDeskProps> = ({ frame, script = FILM_SCRIPT }) => {
+  const { terminal } = useFilmState(frame, script);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: DESK.w, height: DESK.h, fontFamily: fonts.sans }}>
+      <div style={{ position: "absolute", left: TERMINAL.x, top: TERMINAL.y }}>
+        <TerminalWindow title={`${terminal.title} · ${terminal.clock}`} badge={terminal.badge}>
+          <TerminalView lines={terminal.lines} cursor={terminal.cursor} scroll={terminal.scroll} typing={terminal.typing} />
+        </TerminalWindow>
+      </div>
+      <DashView frame={frame} script={script} />
+    </div>
+  );
+};

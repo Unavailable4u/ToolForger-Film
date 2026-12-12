@@ -29,6 +29,7 @@ const dot: React.CSSProperties = {
 
 export const TerminalWindow: React.FC<TerminalWindowProps> = ({ title, badge, children }) => (
   <div
+    data-anchor="terminal:center"
     style={{
       position: "relative",
       boxSizing: "border-box",

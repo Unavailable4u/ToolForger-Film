@@ -197,7 +197,7 @@ export const VersionPage: React.FC<{ model: VersionPageModel }> = ({ model }) =>
                   <strong>{action.title}</strong>
                   <div style={{ color: theme.warn, fontSize: 13 }}>{globalCopy.scriptedOperator}{action.done ? " · done" : " · human step"}</div>
                 </div>
-                <span style={{ color: action.danger ? theme.bad : theme.accent, fontWeight: 600 }}>{action.pressed ? `${action.label} · pressed` : action.label}</span>
+                <span data-anchor={action.label === "Promote" ? "btn:promote" : undefined} style={{ color: action.danger ? theme.bad : theme.accent, fontWeight: 600 }}>{action.pressed ? `${action.label} · pressed` : action.label}</span>
               </div>
             ))}
           </div>

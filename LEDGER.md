@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 3 of 47 done, 0 claimed.
+**Progress:** 16 of 47 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -22,19 +22,19 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 01 | [Brand: Mark, gate glyphs, asset check](docs/patches/01.md) | S | 00 | done |  |
 | 02 | [Dashboard kit and GateStrip](docs/patches/02.md) | M | 00 | done |  |
-| 03 | [Terminal window, view and line formatter](docs/patches/03.md) | L | 00 | ready |  |
-| 08a | [SandboxBox](docs/patches/08a.md) | S | 00 | ready |  |
-| 08b | [DecoyRack](docs/patches/08b.md) | S | 00 | ready |  |
-| 09 | [LedgerChain](docs/patches/09.md) | M | 00 | ready |  |
-| 10 | [SnapshotTimeline](docs/patches/10.md) | S | 00 | ready |  |
-| 11 | [Shelf and CompareStrip](docs/patches/11.md) | M | 00 | ready |  |
-| 12 | [ArchitectureDiagram](docs/patches/12.md) | L | 00 | ready |  |
-| 13 | [MeasuredTable and LimitsCard](docs/patches/13.md) | S | 00 | ready |  |
-| 14 | [PackageCard and HostileMemo](docs/patches/14.md) | S | 00 | ready |  |
-| 15 | [LedgerClock, derive and script validation](docs/patches/15.md) | M | 00 | ready |  |
-| 30a | [SFX synthesiser](docs/patches/30a.md) | M | 00 | ready |  |
-| 32b | [Check stills, motion audit, contact sheets](docs/patches/32b.md) | M | 00 | ready |  |
-| 34 | [Honesty audit script](docs/patches/34.md) | S | 00 | ready |  |
+| 03 | [Terminal window, view and line formatter](docs/patches/03.md) | L | 00 | done |  |
+| 08a | [SandboxBox](docs/patches/08a.md) | S | 00 | done |  |
+| 08b | [DecoyRack](docs/patches/08b.md) | S | 00 | done |  |
+| 09 | [LedgerChain](docs/patches/09.md) | M | 00 | done |  |
+| 10 | [SnapshotTimeline](docs/patches/10.md) | S | 00 | done |  |
+| 11 | [Shelf and CompareStrip](docs/patches/11.md) | M | 00 | done |  |
+| 12 | [ArchitectureDiagram](docs/patches/12.md) | L | 00 | done |  |
+| 13 | [MeasuredTable and LimitsCard](docs/patches/13.md) | S | 00 | done |  |
+| 14 | [PackageCard and HostileMemo](docs/patches/14.md) | S | 00 | done |  |
+| 15 | [LedgerClock, derive and script validation](docs/patches/15.md) | M | 00 | done |  |
+| 30a | [SFX synthesiser](docs/patches/30a.md) | M | 00 | done |  |
+| 32b | [Check stills, motion audit, contact sheets](docs/patches/32b.md) | M | 00 | done |  |
+| 34 | [Honesty audit script](docs/patches/34.md) | S | 00 | done |  |
 
 ## Wave 2
 
@@ -42,11 +42,11 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | ready |  |
 | 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | ready |  |
-| 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15 | blocked |  |
-| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34 | blocked |  |
-| 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34 | blocked |  |
-| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34 | blocked |  |
-| 32a | [Render pipeline](docs/patches/32a.md) | M | 00, 34 | blocked |  |
+| 16a | [Terminal state from frame](docs/patches/16a.md) | M | 03, 15 | ready |  |
+| 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34 | ready |  |
+| 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34 | ready |  |
+| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34 | ready |  |
+| 32a | [Render pipeline](docs/patches/32a.md) | M | 00, 34 | ready |  |
 
 ## Wave 3
 

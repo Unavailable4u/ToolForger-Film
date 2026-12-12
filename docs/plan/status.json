@@ -1,5 +1,18 @@
 {
   "00": {"state":"done","by":""},
   "01": {"state":"done","by":""},
-  "02": {"state":"done","by":""}
+  "02": {"state":"done","by":""},
+  "03": {"state":"done","by":""},
+  "08a": {"state":"done","by":""},
+  "08b": {"state":"done","by":""},
+  "09": {"state":"done","by":""},
+  "10": {"state":"done","by":""},
+  "11": {"state":"done","by":""},
+  "12": {"state":"done","by":""},
+  "13": {"state":"done","by":""},
+  "14": {"state":"done","by":""},
+  "15": {"state":"done","by":""},
+  "30a": {"state":"done","by":""},
+  "32b": {"state":"done","by":""},
+  "34": {"state":"done","by":""}
 }

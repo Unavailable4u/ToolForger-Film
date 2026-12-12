@@ -133,5 +133,67 @@ export function notMeasured(): { attacks: boolean; bench: boolean; challenger: b
   };
 }
 
+export interface EvidenceVersion {
+  tool: string;
+  version: string;
+  kind: string;
+  status: ToolStatus;
+  submittedAt: number;
+  submittedBy: string | null;
+  parentVersion: string | null;
+}
+
+export interface EvidenceTool {
+  name: string;
+  kind: string;
+  description: string;
+  activeVersion: string | null;
+  versions: EvidenceVersion[];
+  statusCounts: Partial<Record<ToolStatus, number>>;
+}
+
+export function registryAt(t: number): EvidenceTool[] {
+  const grouped = new Map<string, EvidenceTool>();
+  for (const label of toolLabels()) {
+    const submitted = eventsFor(label).find((event) => event.type === "forge.submitted");
+    if (!submitted || submitted.t > t) continue;
+    const parsed = parseLabel(label);
+    const details = submission(label);
+    const version: EvidenceVersion = {
+      tool: label,
+      version: parsed.version,
+      kind: details.kind,
+      status: toolStatusAt(label, t),
+      submittedAt: submitted.t,
+      submittedBy: typeof submitted.facts.submitted_by === "string" ? submitted.facts.submitted_by : null,
+      parentVersion: typeof submitted.facts.parent_version === "string" ? submitted.facts.parent_version : null,
+    };
+    const current = grouped.get(parsed.name);
+    if (current) {
+      current.versions.push(version);
+      if (version.status === "active") current.activeVersion = version.version;
+      current.statusCounts[version.status] = (current.statusCounts[version.status] ?? 0) + 1;
+    } else {
+      grouped.set(parsed.name, {
+        name: parsed.name,
+        kind: details.kind,
+        description: details.description,
+        activeVersion: version.status === "active" ? version.version : null,
+        versions: [version],
+        statusCounts: { [version.status]: 1 },
+      });
+    }
+  }
+  return [...grouped.values()];
+}
+
+export function toolAt(name: string, t: number): EvidenceTool | null {
+  return registryAt(t).find((tool) => tool.name === name) ?? null;
+}
+
+export function evidenceEndTime(): number {
+  return evidence.events.length === 0 ? 0 : evidence.events[evidence.events.length - 1].t;
+}
+
 export const ACTS = ACT_IDS;
 export const GATES = GATE_IDS;

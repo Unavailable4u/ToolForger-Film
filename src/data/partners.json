@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-13T09:14:12Z",
+  "toolforgeCommit": "686514b332eabc202176f1d01db3515080264868",
+  "tool": {
+    "ref": "sqlite_query@1.0.0",
+    "codeSha": "0c198510bab6bb03f77d3570b8098975a6571b1776bf05f5bf3a5b1d61eb85ff",
+    "sameCodeAsRecording": true
+  },
+  "wellknown": {
+    "askedAt": "2026-12-13T08:59:00Z",
+    "query": "answer a question over a SQLite database file",
+    "status": "ok",
+    "count": 5,
+    "listings": [
+      {
+        "name": "DataClawe — Database as a Utility",
+        "kind": "mcp_server",
+        "observed": "live",
+        "publisher": "com.dataclawe"
+      },
+      {
+        "name": "AI for Database",
+        "kind": "mcp_server",
+        "observed": "live",
+        "publisher": "com.aifordatabase"
+      },
+      {
+        "name": "nlqdb — analytical memory for AI agents",
+        "kind": "mcp_server",
+        "observed": "live",
+        "publisher": "com.nlqdb"
+      }
+    ]
+  },
+  "sandcovery": {
+    "ref": "sqlite_query@1.0.0",
+    "provider": "sandcovery",
+    "status": "agreed",
+    "summary": "10 tests passed, the examples matched, and 10 of 10 tests notice when the tool returns nothing",
+    "hints": [],
+    "metrics": {
+      "examples_checked": 2,
+      "examples_live_skipped": 0,
+      "tests_ran": 10,
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_errors": 0,
+      "tests_skipped": 0,
+      "examples_failed": 0,
+      "tests_failing_with_stub": 10
+    },
+    "checkedAt": "2026-12-13T09:11:21Z"
+  },
+  "boxlite": {
+    "ref": "sqlite_query@1.0.0",
+    "provider": "boxlite",
+    "status": "agreed",
+    "summary": "10 tests passed, the examples matched, and 10 of 10 tests notice when the tool returns nothing",
+    "hints": [
+      "sandcovery was tried first and did not check it: the provider could not run it: sandcovery could not open a sandbox (sandcovery did not answer the create (URLError))"
+    ],
+    "metrics": {
+      "examples_checked": 2,
+      "examples_live_skipped": 0,
+      "tests_ran": 10,
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_errors": 0,
+      "tests_skipped": 0,
+      "examples_failed": 0,
+      "tests_failing_with_stub": 10
+    },
+    "checkedAt": "2026-12-13T09:14:12Z",
+    "firstSkippedBecause": "the provider could not run it: sandcovery could not open a sandbox (sandcovery did not answer the create (URLError))",
+    "outageSimulated": true
+  },
+  "code": {
+    "wellknown": {
+      "file": "src/toolforge/partners/wellknown.py",
+      "startLine": 211,
+      "lines": [
+        "        findings = secretscan.scan(text)",
+        "        if findings:",
+        "            return Discovery(",
+        "                \"refused\",",
+        "                note=f\"the query looks like it holds a secret ({findings[0].pattern}); it was not sent\",",
+        "            )"
+      ]
+    },
+    "sandcovery": {
+      "file": "src/toolforge/partners/sandcovery.py",
+      "startLine": 127,
+      "lines": [
+        "            egress = box.get(\"egress\")",
+        "            if not isinstance(egress, dict) or egress.get(\"mode\") != \"deny_all\":",
+        "                raise SandboxError(\"sandcovery did not confirm that the sandbox has no network\")"
+      ]
+    },
+    "boxlite": {
+      "file": "src/toolforge/partners/boxlite.py",
+      "startLine": 119,
+      "lines": [
+        "            \"network\": {\"outbound\": {\"mode\": \"disabled\"}, \"inbound\": {\"mode\": \"disabled\"}},",
+        "            \"auto_stop\": IDLE_STOP_S,",
+        "            \"auto_delete\": DELETE_AFTER_STOP_S,"
+      ]
+    },
+    "takeover": {
+      "file": "src/toolforge/services/corroborate.py",
+      "startLine": 97,
+      "lines": [
+        "    \"\"\"Ask `provider`; ask the backup only if nothing was checked. An `agreed` or `disagreed` answer is final.\"\"\"",
+        "    first = _attempt(settings, registry, ref, runner, provider)",
+        "    if first.status != SKIPPED or backup is None:",
+        "        return first",
+        "    name, backup_runner = backup",
+        "    second = _attempt(settings, registry, ref, backup_runner, name)"
+      ]
+    }
+  }
+}

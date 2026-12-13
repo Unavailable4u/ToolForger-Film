@@ -24,7 +24,7 @@ const BANNED = [
   "leaked",
 ];
 
-const TEXT_DIRS = ["src/config/copy", "src/scenes", "src/gfx", "src/ui"];
+const TEXT_DIRS = ["src/config/copy", "src/scenes", "src/gfx", "src/ui", "src/inserts"];
 const COPY_DIR = "src/config/copy";
 const ATTRIBUTION_PATHS = ["src", "scripts", "tools", "docs", "README.md", "package.json"];
 const CODE_DIRS = ["src", "scripts", "tools"];
@@ -74,8 +74,8 @@ const ALLOW = {
   repoUrl: { file: "src/config/copy/global.ts", key: "repo", reason: "the repository URL contains a digit" },
   gateIds: { pattern: /\bG[1-7]\b/g, reason: "gate ids are names, not measurements" },
   attributionSkip: {
-    files: ["tools/audit-honesty.mjs", "docs/patches/34.md", "docs/plan/patches.json"],
-    reason: "these files spell the names out to define the rule",
+    files: ["tools/audit-honesty.mjs", "docs/patches/34.md", "docs/plan/patches.json", "src/data/partners.json"],
+    reason: "these files spell the names out to define the rule, or hold third-party listing names",
   },
 };
 

@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 41 of 48 done, 0 claimed.
+**Progress:** 42 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -63,7 +63,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 20 | [S0 Hook (0-299)](docs/patches/20.md) | S | 11, 14, 34, 37 | done | shaikh-dotcom |
 | 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34, 37 | done | builder |
 | 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34, 37 | done |  |
-| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | ready |  |
+| 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | done |  |
 
 ## Wave 5
 
@@ -97,7 +97,7 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | blocked |  |
+| 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | ready |  |
 | 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37 | blocked |  |
 
 ## Wave 9

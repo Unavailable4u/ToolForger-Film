@@ -108,6 +108,27 @@ The brief of the owning patch gives the full props.
 | 07a, 07b | `GateRail`, `GateNode`, `gateX`, `GateRailSample`, `GateRailMotion`, `gateTimeline` |
 | 08a – 14 | `SandboxBox`, `DecoyRack`, `LedgerChain`, `LedgerBlock`, `SnapshotTimeline`, `Shelf`, `Tile`, `CompareStrip`, `ArchitectureDiagram`, `MeasuredTable`, `LimitsCard`, `PackageCard`, `HostileMemo` |
 | 15, 16a – 16c | `recordingTime`, `frameOf`, `visibleEvents`, `visibleCalls`, `validateScript`, `terminalAt`, `dashAt`, `DashView`, `ForgeDesk`, `anchor`, `ANCHORS`, `useFilmState` |
+| 50 | `SlideFrame`, `SlidePaper`, `Panel`, `NumberDot`, `DotLabel`, `Item`, `AccentBar`, `Pill`, `Strip`, `MonoLabel`, `Viewport`, `FilmStill`, `SLIDES`, `ToolForgeDeck` |
+
+## Deck
+
+`ToolForgeDeck` has one frame per slide. `src/config/deck.ts` exports `MAX_SLIDES`, `DECK` (grid numbers), `DENSITY` (word budgets), `SETTLED` (a frame at which every spring in the stage parts has settled), `contentTop(headlineLines)`, `momentOut(markerId, nth?, plus?)` (the cut's output frame of a script marker), and the types `DeckCopy` and `CopyValue`.
+
+`src/gfx/deck` exports `SlideFrame`, `SlidePaper`, `Panel`, `NumberDot`, `DotLabel`, `Item`, `AccentBar`, `Pill`, `Strip`, `MonoLabel`, `Viewport`, `FilmStill`, and from `slides.ts` `SLIDES`, `SlideEntry` and `SlideProps`.
+
+```ts
+interface SlideProps {
+  number: number;
+  total: number;
+}
+interface SlideEntry {
+  id: string;
+  kind: "title" | "content";
+  Component: React.FC<SlideProps>;
+}
+```
+
+A slide's words live in `src/config/copy/deckNN.ts` as `deckNNCopy: DeckCopy`. The full props of each part are in the brief of patch 50 and in `docs/notes/50.md`.
 
 ## Dev compositions
 

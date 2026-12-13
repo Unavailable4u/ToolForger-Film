@@ -1907,6 +1907,385 @@
       ],
       "note": "",
       "phase": "partners"
+    },
+    {
+      "id": "50",
+      "title": "Deck kit: composition, slide frame, parts, film stills, density check",
+      "size": "L",
+      "needs": [
+        "37",
+        "39",
+        "40",
+        "46"
+      ],
+      "owns": [
+        "src/config/deck.ts",
+        "src/ToolForgeDeck.tsx",
+        "src/gfx/deck/SlideFrame.tsx",
+        "src/gfx/deck/parts.tsx",
+        "src/gfx/deck/Viewport.tsx",
+        "src/gfx/deck/FilmStill.tsx",
+        "src/gfx/deck/slides.ts",
+        "src/dev/DevDeck.tsx",
+        "scripts/check-deck.mjs",
+        "docs/notes/50.md"
+      ],
+      "body": "GOAL: the frame every slide is built in, so nine patches can build nine slides that look like one deck, and the check that keeps each slide neither crowded nor empty. Read docs/bible/09-deck.md first: it holds the grid, the budgets and the honesty rules.\n\nCREATE\n- src/config/deck.ts: `MAX_SLIDES = 10`. `DECK` with the grid numbers of the bible (`margin` 96, `kickerY` 84, `headlineY` 132, `contentX` 96, `contentW` 1728, `contentBottom` 930, `footnoteY` 948, `pageY` 1008). `DENSITY = { headlineWords: 12, subWords: 20, bodyWordsMax: 60, bodyWordsMin: 12, listItems: 5 }`. `SETTLED = 240`, a frame at which every spring in `src/gfx/partners` and `src/gfx` has settled; slides pass it as `frame` to stage parts. `contentTop(headlineLines: 1 | 2): number` returns 340 or 430. `momentOut(markerId: string, nth = 0, plus = 0): number` returns the output frame of the nth occurrence of that marker in `FILM_SCRIPT` through `toOutput`, plus `plus`, and throws a clear error if the frame is not in the cut. Types: `type CopyValue = string | readonly CopyValue[] | { readonly [key: string]: CopyValue }` and `interface DeckCopy { kicker: string; headline: { plain: string; accent: string }; sub: string; body: CopyValue }`.\n- src/gfx/deck/slides.ts: `SlideProps { number: number; total: number }`, `SlideEntry { id: string; kind: \"title\" | \"content\"; Component: React.FC<SlideProps> }` and `SLIDES: readonly SlideEntry[]` in this order with these ids and kinds: title (title), problem, idea, partners, wellknown, sandcovery, boxlite, person, build (all content). Each imports `SlideNN` from its own file.\n- src/gfx/deck/Slide01.tsx to Slide09.tsx: STUBS, not owned by this patch. Each exports `Slide01` to `Slide09` and shows, on paper in Plex Mono, the slide id and the text \"built by patch 51\" (52 to 59 for the others). Patches 51 to 59 replace them. `npm run deck:check` recognises a stub by that text.\n- src/ToolForgeDeck.tsx: `ToolForgeDeck: React.FC` and `DECK_FRAMES = SLIDES.length`. It reads `useCurrentFrame()`, picks `SLIDES[frame]` and renders it at 1920×1080 inside `FontsReady`, passing `number = frame + 1` and `total = SLIDES.length`.\n- src/gfx/deck/SlideFrame.tsx: `SlidePaper({ children })` is the paper ground at 1920×1080 with the fonts ready. `SlideFrame({ number, total, kicker, headline, sub, lines = 1, footnote, children })` draws everything in the grid of the bible on a `SlidePaper`: kicker as `NN · LABEL` (NN is `number - 1`, two digits, uppercase), headline with `headline.accent` in `theme.accent`, sub, the `Mark` at 56 px top right, the footnote, and the page `NN / TT`. `children` are absolutely positioned in stage space.\n- src/gfx/deck/parts.tsx, all absolutely positioned by `x`, `y`: `Panel({ x, y, w, h, label, dot, children })` (card of the bible, mono label, optional `NumberDot` before it, a children box inside the padding below the label), `NumberDot({ n, x, y, size = 44 })`, `DotLabel({ n, label, x, y })` (a dot with a raised pill beside it, mono 22 px), `Item({ n, title, detail, x, y, w, h = 100 })` (a numbered row card: dot, title in Source Serif 600 at 32 px, detail in Plex Mono at 22 px on one line), `AccentBar({ x, y, w, h = 96, children })`, `Pill({ tone = \"plain\", children, x, y })` with tones plain, ok, warn (dashed), info, `Strip({ x, y, w, tone = \"warn\", children })`, `MonoLabel({ x, y, children })`.\n- src/gfx/deck/Viewport.tsx: `Viewport({ x, y, w, crop = { x: 0, y: 0, w: 1920, h: 1080 }, frame = true, children })`. It shows the `crop` rectangle of a 1920×1080 stage-space child at scale `w / crop.w`, clipped, with the panel border when `frame` is true. Height is `w * crop.h / crop.w`. Slides use it to show the architecture diagram, the pipeline or a film still smaller, or zoomed in.\n- src/gfx/deck/FilmStill.tsx: `FilmStill({ at, x, y, w, crop, badge = true })`. `at` is an output frame of `ToolForgeCut`. It uses `segmentAt` and `toSource` from `src/config/edit.ts`, and renders `<Freeze frame={source}><ToolForgeFilm audio={false} /></Freeze>` inside a `Viewport`. If `at` falls in an insert segment it throws `FilmStill: output frame N is inside an insert, pick a film frame`. When `badge` is true it draws `globalCopy.renderedBadge` in Plex Mono 22 px under the picture. Remotion's `Freeze` makes `useCurrentFrame()` return the frozen frame when `FilmStill` sits outside any `Sequence`, which is the case in the deck.\n- src/dev/DevDeck.tsx: `DevDeck`, `DEV_DECK_FRAMES = 1`. One frame that shows `SlideFrame` with sample words, a `Panel` with a dot, two `DotLabel`s, three `Item`s, an `AccentBar`, the four `Pill` tones, a `Strip`, a `Viewport` cropping `ArchitectureDiagram` (with `partners`), and a `FilmStill` at `momentOut(\"status:verified_basic\")`.\n- scripts/check-deck.mjs (`npm run deck:check`), Node, `tsx` for imports, same style as scripts/check-script.mjs. Options `--slide N` (one slide, 1 based), `--list`, `--help`. It loads `SLIDES`, `DENSITY` and `MAX_SLIDES` and reports `file  rule  text` with a `Fix:` line per rule, exit 1 on any finding, exit 2 on a usage error. Rules: `slide-count` (none, or more than `MAX_SLIDES`), `registry` (an id twice, or a missing `SlideNN.tsx`), `stub` (the slide file still holds \"built by patch\"), `no-copy` (no `src/config/copy/deckNN.ts` exporting `deckNNCopy`), `headline-long`, `sub-long`, `body-long`, `body-thin` (content slides only), `list-long` (an array of strings in `body` longer than `DENSITY.listItems`), `kicker-missing` (content slides only). A word is a run of non-space characters. `--list` prints one row per slide: number, id, built or stub, and the word counts, and exits 0.\n\nALSO EDITS\n- src/Root.tsx: register `<Composition id=\"ToolForgeDeck\" component={ToolForgeDeck} durationInFrames={DECK_FRAMES} fps={FPS} width={STAGE.w} height={STAGE.h} />`.\n- src/dev/catalog.ts: add the `DevDeck` row.\n\nCHECK THE FILM STILL: the picture `FilmStill` draws at an output frame must match the film's own frame there. Render `ToolForgeCut` at that frame and `DevDeck`, and compare the picture region by eye at two frames. If `Freeze` offsets the frame, compensate in `FilmStill`, not in the slides.\n\nNOT IN THIS PATCH: any slide's content, the export, the PDF.\n\nWrite `docs/notes/50.md`: what you exported, the layout numbers others need, and anything you could not do and why.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --list",
+        "npx remotion still src/index.ts DevDeck out/stills/DevDeck-0.png --frame=0",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-01.png --frame=0",
+        "npx remotion still src/index.ts ToolForgeCut out/stills/cut-1320.png --frame=1320"
+      ],
+      "note": "The cut still at frame 1320 is only there to compare with the film still in DevDeck.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "51",
+      "title": "Slide 1: Title",
+      "size": "S",
+      "needs": [
+        "50",
+        "40"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide01.tsx",
+        "src/config/copy/deck01.ts",
+        "docs/notes/51.md"
+      ],
+      "body": "GOAL: the first slide. It says what ToolForge is, names the three partners from the first look, and states honestly what the film is. It is the sparsest slide of the deck: a headline, one line, one mark.\n\nCREATE\n- src/gfx/deck/Slide01.tsx: replaces the stub; export `Slide01`. Do not use `SlideFrame` (no kicker, no page number, no corner mark): build on `SlidePaper`.\n- src/config/copy/deck01.ts: `deck01Copy`. `kicker` is empty. Headline: the words of `s1Copy.tagline` split in two, `plain` \"Agents that build\" and `accent` \"their own tools.\". `sub` is `s1Copy.sub`. `body` holds `partners` (`s9Copy.partners`), `replay` (\"A replay of a scripted agent. Partner results are separate, dated runs.\"), `track` (\"Track: Tools & Toolkits for AI Agents\"), `area` (\"Human+Tech Week: Human+AI Collaboration & Trust\").\n\nDATA: the repository line is `globalCopy.repo`. Partner names are drawn with `PARTNER_NAMES`.\n\nNOT IN THIS PATCH: a page number, a date, a demo link (slide 9 holds it).\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left, y 84 | `Wordmark` at 132 px with its mark | ToolForge |\n| left, y 300 | headline in two lines at 128 px, last two lines accent | \"Agents that build / their own tools.\" |\n| left, under it | sub at 40 px in `ink3`, then `partners` in Plex Mono 24 px | the sub, \"Built with Wellknown, Sandcovery and BoxLite\" |\n| right, x 1180 to 1824, y 190 to 830 | a raised card with the `Mark` at about 360 px centred, a thin accent line above it | - |\n| bottom left, y 900 | a `Pill` with `replay`, then `track` and `area` in Plex Mono 22 px, then `globalCopy.repo` right aligned | the three lines |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 1",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-01.png --frame=0"
+      ],
+      "note": "The only slide without a kicker and a page number. Keep the card plain: no gradient, no glow.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "52",
+      "title": "Slide 2: The problem",
+      "size": "S",
+      "needs": [
+        "50"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide02.tsx",
+        "src/config/copy/deck02.ts",
+        "docs/notes/52.md"
+      ],
+      "body": "GOAL: the problem in one look. An agent that lacks a capability either stops or writes a tool nobody checked, and a person needs four things to trust one that it wrote.\n\nCREATE\n- src/gfx/deck/Slide02.tsx: replaces the stub; export `Slide02`, built on `SlideFrame` with `number`, `total` and `lines = 1`.\n- src/config/copy/deck02.ts: `deck02Copy`. `kicker` \"The problem\". Headline `plain` \"An agent writes its own tool.\", `accent` \"Who checks it?\". `sub` \"Without a capability, an agent either gets stuck or runs a tool nobody checked.\" `body`: `stuck` { `title` \"Stuck\", `line` \"No tool for the job, so the agent stops.\" }, `unchecked` { `title` \"Unchecked\", `line` \"It writes a tool and runs it. Nobody looked.\" }, `needLabel` \"What a person needs to see\", `needs` [\"What the tool does\", \"What ran against it\", \"What was skipped\", \"Who let it through\"], `bar` \"ToolForge puts all four on the record.\"\n\nThe two cards on the left are drawn from `theme` shapes and lines, with no screenshot, no emoji and no logo: a small agent node, an arrow, and what is at its end (a dashed empty box for stuck; a tool box with a question mark for unchecked). Keep them simple enough to read at 960 px wide.\n\nNOT IN THIS PATCH: the answer. Slide 3 shows how ToolForge solves it.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left panel, x 96 y 340 w 940 h 590, dot 1 | two stacked cards, each with a mono title, one line and a small drawn path | `stuck`, `unchecked` |\n| right, x 1096 w 728 | `MonoLabel` then four `Item`s of height 92 (numbers 1 to 4, no detail line) | `needLabel`, `needs` |\n| right, bottom, y 850 h 80 | `AccentBar` | `bar` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 2",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-02.png --frame=1"
+      ],
+      "note": "No fifth item and no third card. The accent bar is the only one on the slide.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "53",
+      "title": "Slide 3: The idea, six gates on screen",
+      "size": "M",
+      "needs": [
+        "50"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide03.tsx",
+        "src/config/copy/deck03.ts",
+        "docs/notes/53.md"
+      ],
+      "body": "GOAL: the idea in five steps, with proof from the recording: the gates drawn on screen, G5 shown as skipped.\n\nCREATE\n- src/gfx/deck/Slide03.tsx: replaces the stub; export `Slide03`, built on `SlideFrame`.\n- src/config/copy/deck03.ts: `deck03Copy`. `kicker` \"The idea\". Headline `plain` \"Forged, verified, reused.\", `accent` \"A person decides.\". `sub` \"An MCP server that lets an agent build, verify and reuse its own tools.\" `body`: `steps` [[\"Find\", \"Look on the shelf first.\"], [\"Forge\", \"An agent writes the tool.\"], [\"Verify\", \"Six gates, each on the record.\"], [\"Promote\", \"Only a person does this.\"], [\"Reuse\", \"Found next time, not rebuilt.\"]], `dot1` \"The gates, in order\", `dot2` \"G5 shown as skipped\", `badge` `globalCopy.renderedBadge`, `scripted` `globalCopy.scriptedAgent`.\n\nPICTURE: a `FilmStill` of the cut at `momentOut(\"status:verified_basic\")` plus an offset you choose by looking. The frame must show the gate rail with G5 as skipped and must not have a caption over interface text. Try offsets from -30 to 30 and from the next `gate:G6:passed`. Place two `DotLabel`s on the still, one at the rail and one at G5, where they hide nothing readable. Use `crop` if the rail is small at this size; keep at least half the desk visible so it reads as the real product.\n\nDATA: nothing is typed. The still draws the evidence itself.\n\nNOT IN THIS PATCH: a second film still, partner parts.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left, x 96 y 340 w 1000 | `FilmStill` (height about 562), two `DotLabel`s | `dot1`, `dot2` |\n| under the still, y 918 | the badge line from `FilmStill`, and the scripted-agent line as the slide footnote | `badge`, `scripted` |\n| right, x 1136 w 688 | five `Item`s of height 100, gap 14, numbers 1 to 5, title and detail | `steps` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 3",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-03.png --frame=2"
+      ],
+      "note": "If the badge and the footnote say the same thing twice, keep the badge under the still and move `scripted` into the footnote.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "54",
+      "title": "Slide 4: Where the three partners fit",
+      "size": "S",
+      "needs": [
+        "50",
+        "40"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide04.tsx",
+        "src/config/copy/deck04.ts",
+        "docs/notes/54.md"
+      ],
+      "body": "GOAL: the slide the partner prizes are judged on. It shows, in one picture, when each partner is called in a tool's life, and what each one does.\n\nCREATE\n- src/gfx/deck/Slide04.tsx: replaces the stub; export `Slide04`, built on `SlideFrame` with `lines = 1`.\n- src/config/copy/deck04.ts: `deck04Copy`. `kicker` \"Where the partners fit\". Headline `plain` \"Three partners,\", `accent` \"three points in a tool's life.\". `sub` \"All three are optional and off by default.\" `body`: `roles` { `wellknown` `openCopy.roles.wellknown`, `sandcovery` `openCopy.roles.sandcovery`, `boxlite` `openCopy.roles.boxlite` }, `when` { `wellknown` \"Before building, when the shelf has no match.\", `sandcovery` \"On a registered tool, when the operator asks.\", `boxlite` \"Only when the first check could not run.\" }, `note` \"The recorded run called no partner. Their results come from separate, dated runs.\"\n\nPICTURE: `PartnerPipeline` from patch 40 at `x` 96, `y` 330, `w` 1728, drawn with `frame={SETTLED}`, `active` unset, and no `results`, so no run chip is needed. Under it, three columns that line up under the three partner nodes: the partner name from `PARTNER_NAMES` in Besley 700, the role, then the `when` line. If the columns do not line up with the nodes at the pipeline's real node positions, space them evenly and say so in the notes.\n\nNOT IN THIS PATCH: partner results (slides 5 to 7), a legend.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| y 330 to 770 | `PartnerPipeline`, all seven nodes | node titles from the pipeline |\n| y 800 to 930, three columns | name, role, when | `roles`, `when` |\n| footnote | one line | `note` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 4",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-04.png --frame=3"
+      ],
+      "note": "The pipeline already carries the names. The columns add the job and the moment, nothing else.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "55",
+      "title": "Slide 5: Wellknown, look before you build",
+      "size": "M",
+      "needs": [
+        "50",
+        "42"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide05.tsx",
+        "src/config/copy/deck05.ts",
+        "docs/notes/55.md"
+      ],
+      "body": "GOAL: Wellknown, with the real run: when it is asked, what it returned, and the line of code that guards the query.\n\nCREATE\n- src/gfx/deck/Slide05.tsx: replaces the stub; export `Slide05`, built on `SlideFrame`.\n- src/config/copy/deck05.ts: `deck05Copy`. `kicker` \"Wellknown\". Headline `plain` \"Look before you build:\", `accent` \"ask the public index.\". `sub` \"When the shelf has no confident match, forge_discover searches the public Wellknown index.\" `body`: `runLabel` \"The run\", `guardLabel` \"The guard\", `shown` `wellknownCopy.shown`, `guards` [\"A query that looks like a secret is never sent.\", \"Listings are third-party text and are never run.\"].\n\nLEFT PANEL (dot 1, `runLabel`): the query from `wellknownRun().query` in a mono well; a status pill with `wellknownRun().status`; \"N listed, M shown\" built from `count` and `listings.length` with the word `wellknownCopy.listed` and `shown`; up to three listing cards from `wellknownRun().listings` in the order the index gave them, each with name, kind and `observed`; a `RunChip` with `wellknownRun().askedAt`. If the run returned nothing, show `wellknownCopy.nothing` and do not swap in another run.\nRIGHT PANEL (dot 2, `guardLabel`): `CodeExcerpt` with `partnerCode(\"wellknown\")`, the line that returns `refused` marked, then `guards` as two lines at 28 px under it, and the file path from the excerpt as the footnote.\n\nListings are third-party text: call them listings, never verified tools. No publisher logo.\n\nNOT IN THIS PATCH: the pipeline, the other partners.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left panel, x 96 y 340 w 860 h 590 | query well, status, count line, three listing cards, `RunChip` | `runLabel`, `shown` |\n| right panel, x 996 w 828 h 590 | `CodeExcerpt` at x 1028 w 764, two guard lines | `guardLabel`, `guards` |\n| footnote | the excerpt's file path | from `partnerCode` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 5",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-05.png --frame=4"
+      ],
+      "note": "If three cards and the chip do not fit, put the status pill on the label row. Do not drop a listing the run returned and the slide says it shows.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "56",
+      "title": "Slide 6: Sandcovery, a second opinion",
+      "size": "M",
+      "needs": [
+        "50",
+        "43"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide06.tsx",
+        "src/config/copy/deck06.ts",
+        "docs/notes/56.md"
+      ],
+      "body": "GOAL: Sandcovery, with the real result and the exact limit of what it proves.\n\nCREATE\n- src/gfx/deck/Slide06.tsx: replaces the stub; export `Slide06`, built on `SlideFrame`.\n- src/config/copy/deck06.ts: `deck06Copy`. `kicker` \"Sandcovery\". Headline `plain` \"A second opinion\", `accent` \"on the tool's own tests.\". `sub` \"toolforge corroborate runs them again in a separate sandbox with the network denied.\" `body`: `commandLabel` \"The command\", `guardLabel` \"The network line\", `scope` `sandcoveryCopy.scope`, `evidence` \"It is evidence for the person and never changes the tool's status.\"\n\nLEFT PANEL (dot 1, `commandLabel`): the command `sandcoveryCopy.command` followed by the tool reference from `partners.tool.ref`, in a mono well, then the `ResultStamp` with `sandcoveryRun().status` and `sandcoveryRun().summary`, then a `RunChip` with `sandcoveryRun().checkedAt`. If the tool's code is the same as the recording's (`partners.tool.sameCodeAsRecording`), say `sandcoveryCopy.sameCode`; if not, leave the line out.\nRIGHT PANEL (dot 2, `guardLabel`): `CodeExcerpt` with `partnerCode(\"sandcovery\")`, the `deny_all` line marked (line index 1).\nBOTTOM: a `Strip` with `scope`, and `evidence` as the footnote.\n\nNever draw the second opinion as a gate that passes or rejects, and never on the ledger. No claim about how hard the provider is to break.\n\nNOT IN THIS PATCH: the outage, BoxLite.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left panel, x 96 y 340 w 860 h 470 | command well, `ResultStamp`, `RunChip` | `commandLabel` |\n| right panel, x 996 w 828 h 470 | `CodeExcerpt`, marked line | `guardLabel` |\n| strip, y 840 to 930, full width | `Strip` | `scope` |\n| footnote | one line | `evidence` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 6",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-06.png --frame=5"
+      ],
+      "note": "The summary comes from the run as returned. Do not shorten or reword it.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "57",
+      "title": "Slide 7: BoxLite, the backup is not a retry",
+      "size": "M",
+      "needs": [
+        "50",
+        "44"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide07.tsx",
+        "src/config/copy/deck07.ts",
+        "docs/notes/57.md"
+      ],
+      "body": "GOAL: BoxLite, with the staged outage labelled as staged for the whole slide, and the code that stops the backup being used to get a nicer answer.\n\nCREATE\n- src/gfx/deck/Slide07.tsx: replaces the stub; export `Slide07`, built on `SlideFrame`.\n- src/config/copy/deck07.ts: `deck07Copy`. `kicker` \"BoxLite\". Headline `plain` \"The backup\", `accent` \"is not a retry.\". `sub` \"BoxLite takes over only when the first check could not run.\" `body`: `outage` `boxliteCopy.outage`, `tookOver` `boxliteCopy.cap2`, `final` `boxliteCopy.cap3`, `happenedLabel` \"What happened\", `codeLabel` \"The takeover rule\".\n\nLEFT PANEL (dot 1, `happenedLabel`): a `Pill` tone warn with the words `openCopy.simulatedOutage` and the longer `outage` line, always visible; then a `Viewport` that crops `PartnerPipeline` (drawn at `SETTLED`, `results` `{ sandcovery: { label: boxliteCopy.skipped, tone: \"skipped\" }, boxlite: { label: openCopy.tookOver, tone: \"ok\" } }`) to the Sandcovery and BoxLite nodes; then a `ResultStamp` with `boxliteRun().status` and `boxliteRun().summary`; then a `RunChip` with `boxliteRun().checkedAt`. Work out the crop rectangle from `PIPELINE_SIZE` and the node positions in `PartnerPipeline.tsx`.\nRIGHT PANEL (dot 2, `codeLabel`): `CodeExcerpt` with `partnerCode(\"takeover\")` and `mark={2}`, then `tookOver` and `final` as two lines at 28 px.\n\nThe words \"Simulated outage\" stay on the slide. The BoxLite check was a real run. Only the reason it was asked to take over was staged.\n\nNOT IN THIS PATCH: Sandcovery's own result (slide 6).\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left panel, x 96 y 340 w 860 h 590 | warn `Pill`, cropped pipeline, `ResultStamp`, `RunChip` | `outage`, `happenedLabel` |\n| right panel, x 996 w 828 h 590 | `CodeExcerpt`, two lines | `codeLabel`, `tookOver`, `final` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 7",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-07.png --frame=6"
+      ],
+      "note": "If the cropped pipeline is too small to read at 960 px wide, crop tighter or draw two nodes by hand with the same `STATE_STYLES`.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "58",
+      "title": "Slide 8: A person decides, and the record shows it",
+      "size": "M",
+      "needs": [
+        "50"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide08.tsx",
+        "src/config/copy/deck08.ts",
+        "docs/notes/58.md"
+      ],
+      "body": "GOAL: the trust slide for Human+AI Collaboration & Trust. One film still proves a rejection, four lines say what the film shows about people staying in charge, and one strip says what is not measured.\n\nCREATE\n- src/gfx/deck/Slide08.tsx: replaces the stub; export `Slide08`, built on `SlideFrame`.\n- src/config/copy/deck08.ts: `deck08Copy`. `kicker` \"A person decides\". Headline `plain` \"A person decides,\", `accent` \"and the record shows it.\". `sub` \"Four things the recording shows, and what it does not measure.\" `body`: `dot1` \"Decoys read in a sandbox with no network.\", `dot2` \"Rejected at G6.\", `principles` [[\"Transparency\", \"Skipped is shown as skipped.\"], [\"Consent\", \"Only a person promotes.\"], [\"Accountability\", \"Every step on a hash-chained ledger.\"], [\"Oversight\", \"The second opinion is for the person.\"]], `limits` { `g5` `globalCopy.g5Skipped`, `measured` \"Attack, benchmark and challenger results are not measured.\" }, `badge` `globalCopy.renderedBadge`.\n\nPICTURE: a `FilmStill` at the output frame halfway between the first `decoy:read` and `gate:G6:failed`, found with `momentOut`, the same moment as `thumb-4-decoy-moment.png`. Two `DotLabel`s on it. Check the frame: no hostile source on screen, no caption over interface text. If either is wrong, move the frame by a few beats.\n\nRIGHT: four `Item`s with the principle as title and the line as detail. BOTTOM: a `Strip` with the two `limits` lines.\n\nNever claim the sandbox contained anything beyond what the recording shows. A clean run would be evidence, not proof, so say nothing stronger about a rejection than \"rejected at G6\".\n\nNOT IN THIS PATCH: the ledger drawing, partner parts.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left, x 96 y 340 w 900 | `FilmStill` (height about 506) with two `DotLabel`s, badge under it | `dot1`, `dot2`, `badge` |\n| right, x 1036 w 788 | four `Item`s of height 96, gap 14 | `principles` |\n| bottom, y 872 to 930, full width | `Strip` with two lines | `limits` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 8",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-08.png --frame=7"
+      ],
+      "note": "This is the densest slide. If it feels full, drop the badge to the footnote before cutting a principle.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "59",
+      "title": "Slide 9: An MCP server any agent can use",
+      "size": "M",
+      "needs": [
+        "50",
+        "46"
+      ],
+      "owns": [
+        "src/gfx/deck/Slide09.tsx",
+        "src/config/copy/deck09.ts",
+        "docs/notes/59.md"
+      ],
+      "body": "GOAL: the last slide shows what is built and where to find it: the architecture with the three partners drawn as optional, the repository, and the demo address when there is one.\n\nCREATE\n- src/gfx/deck/Slide09.tsx: replaces the stub; export `Slide09`, built on `SlideFrame`.\n- src/config/copy/deck09.ts: `deck09Copy`. `kicker` \"The build\". Headline `plain` \"An MCP server\", `accent` \"any agent can use.\". `sub` the two lines of `s8Copy.cap2` joined with a space. `body`: `minilocker` `s8Copy.cap3`, `person` `s8Copy.cap4`, `ledger` \"Every step in a hash-chained ledger.\", `tryIt` `s9Copy.tryIt`, `thenOpen` `s9Copy.thenOpen`, `track` \"Track: Tools & Toolkits for AI Agents\", `area` \"Human+Tech Week: Human+AI Collaboration & Trust\".\n\nLEFT: a `Viewport` showing `ArchitectureDiagram` with `partners` set, every node revealed (`reveal` returns 1), at least 1100 px wide. The partner nodes are drawn dashed because all three are optional. Every node label must read at 22 px or more on the slide: if they do not, crop to the pipeline, the registry and the partner row.\nRIGHT: three short lines, `minilocker`, `ledger`, `person`, each with a small accent rule.\nBOTTOM: the repository line `globalCopy.repo` in Plex Mono 28 px; the \"Try it\" line only when `DEMO_URL` from `src/config/submission.ts` is not empty, built as `tryIt`, the address, `thenOpen`. When it is empty draw nothing in its place and do not type an address. Then `track` and `area` as two `Pill`s.\n\nNOT IN THIS PATCH: a thank-you slide, a contact slide, a QR code.\n\nSLIDE RULES (patches 51 to 59)\n- A slide is a stage-space component for `ToolForgeDeck`: `React.FC<SlideProps>` exported as `SlideNN` from the file you own, replacing the stub patch 50 made. It is a pure function of its props. No `Date`, no `Math.random`, no motion. A slide is one still.\n- Build with `SlideFrame` and the parts from patch 50. Do not draw your own kicker, headline, page number, panel frame or numbered dot.\n- Words live in `src/config/copy/deckNN.ts` as `deckNNCopy`, shaped as `DeckCopy` (see `src/config/deck.ts`). No numerals in it. Where this brief names an existing copy string, import it and put it in the object, so it is counted.\n- Every number, name, date, count and line of code on the slide is read from `src/data`. Never type them. Number words such as \"three partners\" are fine.\n- Stay inside the density budget of docs/bible/09-deck.md: headline at most twelve words, sub at most twenty, body copy twelve to sixty words, at most five list items, at most two panels plus one strip or bar. Data text is not counted but stays small: three listings, six code lines, one summary.\n- Look at the still at full size and at 960 px wide before you finish. Nothing touches an edge, overlaps another part, or sits under 22 px. Empty space looks intended.\n- The slide shows nothing the film does not show.",
+      "story": "| Zone | Picture | Words |\n| --- | --- | --- |\n| left panel, x 96 y 340 w 1120 | `Viewport` with the architecture and partners | node labels from the diagram |\n| right, x 1260 w 564 | three lines, each with an accent rule | `minilocker`, `ledger`, `person` |\n| bottom, y 872 to 930 | repository, optional Try it line, two pills | `tryIt`, `thenOpen`, `track`, `area` |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check -- --slide 9",
+        "npx remotion still src/index.ts ToolForgeDeck out/stills/deck-09.png --frame=8"
+      ],
+      "note": "Ask the maintainer for the demo address. It is never guessed.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "60",
+      "title": "Deck export: PNG slides and PDF",
+      "size": "M",
+      "needs": [
+        "50"
+      ],
+      "owns": [
+        "scripts/make-deck.mjs",
+        "docs/notes/60.md"
+      ],
+      "body": "GOAL: `npm run deck` turns the deck into files a person can send: one PNG per slide and one PDF.\n\nCREATE\n- scripts/make-deck.mjs: replaces the stub. Same style and error handling as scripts/make-submission-assets.mjs: `bundle`, `ensureBrowser`, `openBrowser`, `selectComposition`, `renderStill`, `tsImport`, every failure ends with a `Fix:` line, exit 0 done, 1 failed, 2 usage. Options: `--only N` (render slide N as a PNG, no PDF), `--skip-pdf`, `--force` (render even if the check fails), `--browser PATH`, `--help`.\n- Before rendering, run `node scripts/check-deck.mjs` and stop with its output if it fails, unless `--force`.\n- Check that the composition `ToolForgeDeck` has exactly `SLIDES.length` frames, and that there are at most `MAX_SLIDES`.\n- Output in `out/deck/`: `slide-01.png` and so on (PNG, 1920×1080), `toolforge-deck.pdf`, `deck-info.json`.\n- The PDF is written by this script with Node only and no new dependency. Render each slide a second time as a JPEG at quality 92 into `out/deck/.tmp`, and write one page per slide with the JPEG embedded as a DCT image (`/Filter /DCTDecode`, `/ColorSpace /DeviceRGB`, `/BitsPerComponent 8`, width 1920, height 1080) drawn on a 960×540 point page. Write a correct cross-reference table and an Info dictionary with the title \"ToolForge pitch deck\". Delete `.tmp` afterwards.\n- `deck-info.json`: slide count, size, the PDF's byte size, `partners.capturedAt`, `partners.toolforgeCommit`, and the evidence `meta`.\n\nVerify the PDF: it opens, has one page per slide, pages are 16:9, and text in the images is sharp when zoomed to 200 percent.\n\nNOT IN THIS PATCH: embedded text or links in the PDF, speaker notes, the submission page.\n\nWrite `docs/notes/60.md`: what you exported, the layout numbers others need, and anything you could not do and why.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "07-render",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "node scripts/make-deck.mjs --help",
+        "npm run deck -- --only 1 --force"
+      ],
+      "note": "The full `npm run deck` needs every slide built, so it is run in patch 61.",
+      "phase": "pitch deck"
+    },
+    {
+      "id": "61",
+      "title": "Deck QA, polish and speaker sheet",
+      "size": "M",
+      "needs": [
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "60"
+      ],
+      "owns": [
+        "docs/submission/DECK.md",
+        "docs/notes/61.md"
+      ],
+      "body": "GOAL: look at the whole deck honestly, fix what is wrong, and write the sheet a speaker uses.\n\nTHIS PATCH MAY EDIT any file under src/gfx/deck and src/config/copy/deck*.ts, and `src/config/deck.ts` for constants only. It may also edit docs/submission/SLIDES.md and docs/submission/HONESTY_NOTES.md as below. List every edited file with the reason in `docs/notes/61.md`. Do not edit the film, the cut, a partner file or package.json.\n\nDO\n1. `npm run typecheck`, `npm run honesty`, `npm run deck:check`, then `npm run deck`.\n2. Open every `out/deck/slide-NN.png` at full size and again at 960 px wide. For each slide ask: one idea? one proof? two panels at most? nothing under 22 px? nothing touching an edge or another part? empty space that looks intended? Compare the feel of crowded and empty slides against each other: the deck should have one even rhythm, with slide 1 the sparsest and slides 3 and 8 the fullest. Fix what is not.\n3. Trace every number, name, date and line of code on the slides to `src/data`. Spot-check twenty.\n4. Honesty pass against docs/bible/09-deck.md: the replay and scripted-agent lines on slide 3, G5 shown as skipped on slides 3 and 8, a run chip beside every partner result, \"Simulated outage\" on slide 7, the limit on slide 6, no hostile source on either film still, no logo, no \"powered by\".\n5. Open `out/deck/toolforge-deck.pdf` and confirm nine pages in order.\n6. Write docs/submission/DECK.md: one section per slide in order with the title, what to say in at most two sentences (about twenty seconds, so the whole talk runs near three minutes), the film moment or data file the picture comes from, and where the claim can be checked. Nothing goes beyond the film.\n7. Replace the body of docs/submission/SLIDES.md with a short pointer to DECK.md. Add a section \"The deck\" to docs/submission/HONESTY_NOTES.md: the film stills are live frames of the same film with the replay line under them, partner results are the dated runs, the slide count, and that the deck adds no claim.\n8. Write `docs/notes/61.md`: the sizes and sha256 of the PDF and PNGs, the output of `npm run deck:check` and `npm run honesty`, every edit and why, and anything left. If a defect needs more than one session, write it down with a proposed patch id instead of marking the patch done.\n\nWrite `docs/notes/61.md`: what you exported, the layout numbers others need, and anything you could not do and why.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners",
+        "09-deck"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run deck:check",
+        "npm run deck"
+      ],
+      "note": "",
+      "phase": "pitch deck"
     }
   ]
 }

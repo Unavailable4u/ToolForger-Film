@@ -24,7 +24,9 @@
     "render": "node scripts/render.mjs",
     "render:4k": "node scripts/render.mjs --4k",
     "render:frames": "node scripts/render.mjs --frames",
-    "submission": "node scripts/make-submission-assets.mjs"
+    "submission": "node scripts/make-submission-assets.mjs",
+    "deck": "node scripts/make-deck.mjs",
+    "deck:check": "node scripts/check-deck.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.540",

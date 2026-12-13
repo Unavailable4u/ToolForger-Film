@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 56 of 57 done, 0 claimed.
+**Progress:** 56 of 69 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -101,6 +101,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 25 | [S5 Session: blackjack_session (3060-3659)](docs/patches/25.md) | L | 07b, 10, 16c, 34, 37 | done | builder |
 | 26 | [S6 Ledger (3660-4079)](docs/patches/26.md) | L | 09, 16c, 34, 37 | done | builder |
 | 27 | [S7 Measured: what is not shown (4080-4439)](docs/patches/27.md) | M | 13, 16c, 34, 37 | done |  |
+| 50 | [Deck kit: composition, slide frame, parts, film stills, density check](docs/patches/50.md) | L | 37, 39, 40, 46 | ready |  |
 
 ## Wave 8
 
@@ -108,12 +109,23 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | done |  |
 | 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | done |  |
+| 51 | [Slide 1: Title](docs/patches/51.md) | S | 50, 40 | blocked |  |
+| 52 | [Slide 2: The problem](docs/patches/52.md) | S | 50 | blocked |  |
+| 53 | [Slide 3: The idea, six gates on screen](docs/patches/53.md) | M | 50 | blocked |  |
+| 54 | [Slide 4: Where the three partners fit](docs/patches/54.md) | S | 50, 40 | blocked |  |
+| 55 | [Slide 5: Wellknown, look before you build](docs/patches/55.md) | M | 50, 42 | blocked |  |
+| 56 | [Slide 6: Sandcovery, a second opinion](docs/patches/56.md) | M | 50, 43 | blocked |  |
+| 57 | [Slide 7: BoxLite, the backup is not a retry](docs/patches/57.md) | M | 50, 44 | blocked |  |
+| 58 | [Slide 8: A person decides, and the record shows it](docs/patches/58.md) | M | 50 | blocked |  |
+| 59 | [Slide 9: An MCP server any agent can use](docs/patches/59.md) | M | 50, 46 | blocked |  |
+| 60 | [Deck export: PNG slides and PDF](docs/patches/60.md) | M | 50 | blocked |  |
 
 ## Wave 9
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37, 39, 41, 42, 43, 44, 45, 46 | done |  |
+| 61 | [Deck QA, polish and speaker sheet](docs/patches/61.md) | M | 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 | blocked |  |
 
 ## Wave 10
 

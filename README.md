@@ -4,6 +4,8 @@ A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https:
 
 The delivered film is the cut, 4680 frames (156 s): see [docs/guide/partner-film.md](docs/guide/partner-film.md). The 5100-frame source film stays underneath it.
 
+The pitch deck is a second composition, `ToolForgeDeck`, one frame per slide, at most ten slides: see [docs/guide/pitch-deck.md](docs/guide/pitch-deck.md).
+
 **State:** the source film is built. The partner cut, sound and final render are the open patches in [LEDGER.md](LEDGER.md).
 
 ## Setup
@@ -47,6 +49,8 @@ The first command lists what is ready. `prompt` prints a self-contained brief fo
 | `npm run render`, `render:4k`, `render:frames` | render the film | patch 32a |
 | `npm run check`, `motion`, `sheets` | stills, camera audit, contact sheets | patch 32b |
 | `npm run submission` | cover, captions, film info | patch 33 |
+| `npm run deck` | pitch deck as PNG slides and one PDF | patch 60 |
+| `npm run deck:check` | slide count and the amount of text on each slide | patch 50 |
 | `npm run honesty` | text, comment and attribution audit | patch 34 |
 
 A command whose patch is not done prints which patch builds it and exits 1.
@@ -60,6 +64,7 @@ src/lib, src/fx timing helpers and the effect components
 src/scenes      one module per scene, plus the camera handoff poses
 src/ui, src/gfx desk windows and explainer graphics (built by patches)
 src/dev         one preview composition per building block
+src/gfx/deck    the pitch deck: frame, parts, one file per slide
 docs            contracts, bible, guide, plan and patch briefs
 ```
 

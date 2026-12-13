@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 65 of 69 done, 0 claimed.
+**Progress:** 67 of 69 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -117,15 +117,15 @@ Patches in the same wave never depend on each other and own different files, so 
 | 56 | [Slide 6: Sandcovery, a second opinion](docs/patches/56.md) | M | 50, 43 | done |  |
 | 57 | [Slide 7: BoxLite, the backup is not a retry](docs/patches/57.md) | M | 50, 44 | done |  |
 | 58 | [Slide 8: A person decides, and the record shows it](docs/patches/58.md) | M | 50 | done |  |
-| 59 | [Slide 9: An MCP server any agent can use](docs/patches/59.md) | M | 50, 46 | ready |  |
-| 60 | [Deck export: PNG slides and PDF](docs/patches/60.md) | M | 50 | ready |  |
+| 59 | [Slide 9: An MCP server any agent can use](docs/patches/59.md) | M | 50, 46 | done |  |
+| 60 | [Deck export: PNG slides and PDF](docs/patches/60.md) | M | 50 | done |  |
 
 ## Wave 9
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37, 39, 41, 42, 43, 44, 45, 46 | done |  |
-| 61 | [Deck QA, polish and speaker sheet](docs/patches/61.md) | M | 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 | blocked |  |
+| 61 | [Deck QA, polish and speaker sheet](docs/patches/61.md) | M | 51, 52, 53, 54, 55, 56, 57, 58, 59, 60 | ready |  |
 
 ## Wave 10
 

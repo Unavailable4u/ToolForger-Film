@@ -29,6 +29,12 @@ export function recordingTime(frame: number, script: PartScript): number {
   return convert(frame, script, "frame", "t");
 }
 
+export const BEFORE_LEDGER = -1;
+
+export function ledgerTime(frame: number, script: PartScript): number {
+  return script.pins.some((pin) => pin.frame <= frame) ? recordingTime(frame, script) : BEFORE_LEDGER;
+}
+
 export function frameOf(t: number, script: PartScript): number {
   return convert(t, script, "t", "frame");
 }

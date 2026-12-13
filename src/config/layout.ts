@@ -15,7 +15,7 @@ export const TERMINAL_PARTS = {
   pad: 16,
   fontPx: 14,
   lineH: 20,
-  cols: 84,
+  cols: 74,
 } as const;
 
 export const DASH_PARTS = {

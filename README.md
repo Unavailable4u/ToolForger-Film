@@ -63,4 +63,4 @@ docs            contracts, bible, guide, plan and patch briefs
 
 ## Licences
 
-The fonts in `public/fonts` are CMU and Inter, under the SIL Open Font License (`OFL-CMU.txt`, `OFL-Inter.txt`). Remotion has its own [licence](https://www.remotion.dev/license); check it before publishing.
+The fonts in `public/fonts` are Besley, Source Serif and IBM Plex Mono, under the SIL Open Font License (`LICENSE-besley.txt`, `LICENSE-source-serif.txt`, `LICENSE-plex-mono.txt`). Remotion has its own [licence](https://www.remotion.dev/license); check it before publishing.

@@ -2,7 +2,7 @@ import React from "react";
 import type { PartScript } from "../config/script/types";
 import { evidence, toolLabels } from "../data/select";
 import { visibleEvents } from "../state/derive";
-import { recordingTime } from "../state/clock";
+import { ledgerTime } from "../state/clock";
 import { attackModel, approvalRowsAt, benchModel, registryRowsAt, sessionRowsAt, versionModelAt } from "../state/dashSelect";
 import { dashAt } from "../state/dashState";
 import { DashWindow } from "./dash/DashWindow";
@@ -35,7 +35,7 @@ function liveRowsAt(frame: number, script: PartScript): LiveRow[] {
 
 export const DashView: React.FC<DashViewProps> = ({ frame, script }) => {
   const state = dashAt(frame, script);
-  const time = recordingTime(frame, script);
+  const time = ledgerTime(frame, script);
   let page: React.ReactNode;
 
   switch (state.route) {

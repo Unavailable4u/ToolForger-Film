@@ -19,15 +19,17 @@ const pose = (target: FocusTarget, padding = 96, scaleBias = 1): Pose => ({
   rotateZ: 0,
 });
 
+const TAIL_PADDING = 240;
+
 export const HANDOFF: Readonly<Record<number, Pose>> = {
   600: pose("fullDesk"),
   900: pose("terminal"),
-  1200: pose("terminalTail", 120),
+  1200: pose("terminalTail", TAIL_PADDING),
   1500: pose("fullDesk"),
   1860: pose("fullDesk"),
-  2160: pose("terminalTail", 120),
-  2460: pose("terminalTail", 120),
-  2760: pose("terminalTail", 120),
+  2160: pose("terminalTail", TAIL_PADDING),
+  2460: pose("terminalTail", TAIL_PADDING),
+  2760: pose("terminalTail", TAIL_PADDING),
   3060: pose("fullDesk"),
   3660: pose("fullDesk"),
   4080: pose("dashboard"),
@@ -47,6 +49,7 @@ export function entryKf(boundary: number): CameraKeyframe {
 export function exitKf(boundary: number, lead = 30): CameraKeyframe {
   const p = handoffPose(boundary);
   return kf(boundary - lead, p.target, {
+    ease: "signature",
     padding: p.padding,
     scaleBias: p.scaleBias,
     rotateX: p.rotateX,

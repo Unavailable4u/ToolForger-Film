@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 62 of 69 done, 0 claimed.
+**Progress:** 65 of 69 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -114,9 +114,9 @@ Patches in the same wave never depend on each other and own different files, so 
 | 53 | [Slide 3: The idea, six gates on screen](docs/patches/53.md) | M | 50 | done |  |
 | 54 | [Slide 4: Where the three partners fit](docs/patches/54.md) | S | 50, 40 | done |  |
 | 55 | [Slide 5: Wellknown, look before you build](docs/patches/55.md) | M | 50, 42 | done |  |
-| 56 | [Slide 6: Sandcovery, a second opinion](docs/patches/56.md) | M | 50, 43 | ready |  |
-| 57 | [Slide 7: BoxLite, the backup is not a retry](docs/patches/57.md) | M | 50, 44 | ready |  |
-| 58 | [Slide 8: A person decides, and the record shows it](docs/patches/58.md) | M | 50 | ready |  |
+| 56 | [Slide 6: Sandcovery, a second opinion](docs/patches/56.md) | M | 50, 43 | done |  |
+| 57 | [Slide 7: BoxLite, the backup is not a retry](docs/patches/57.md) | M | 50, 44 | done |  |
+| 58 | [Slide 8: A person decides, and the record shows it](docs/patches/58.md) | M | 50 | done |  |
 | 59 | [Slide 9: An MCP server any agent can use](docs/patches/59.md) | M | 50, 46 | ready |  |
 | 60 | [Deck export: PNG slides and PDF](docs/patches/60.md) | M | 50 | ready |  |
 

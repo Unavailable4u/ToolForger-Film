@@ -6,6 +6,8 @@ import { STAGE } from "./config/timeline";
 import { Grain } from "./fx/Grain";
 import { StageBackground } from "./fx/StageBackground";
 import { BOXLITE, OPEN, SANDCOVERY, WELLKNOWN, type InsertModule } from "./inserts";
+import { railRowAt } from "./config/rail";
+import { PartnerRail } from "./gfx/partners/PartnerRail";
 import { FontsReady } from "./lib/fonts";
 import { ToolForgeFilm } from "./ToolForgeFilm";
 
@@ -52,6 +54,31 @@ const InsertClip: React.FC<{ id: InsertId }> = ({ id }) => {
   );
 };
 
+const RailLayer: React.FC<{ barFrom: number }> = ({ barFrom }) => {
+  const frame = useCurrentFrame();
+  const { width } = useVideoConfig();
+  const row = railRowAt(frame);
+  if (!row) return null;
+  return (
+    <FontsReady>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: STAGE.w,
+          height: STAGE.h,
+          transform: `scale(${width / STAGE.w})`,
+          transformOrigin: "0 0",
+          pointerEvents: "none",
+        }}
+      >
+        <PartnerRail frame={frame} row={row} barFrom={barFrom} />
+      </div>
+    </FontsReady>
+  );
+};
+
 const FadeToPaper: React.FC<{ length: number; frames: number }> = ({ length, frames }) => {
   const frame = useCurrentFrame();
   const opacity = (frame - (length - frames) + 1) / frames;
@@ -67,6 +94,7 @@ const FilmClip: React.FC<{ segment: FilmSegment }> = ({ segment }) => (
   <>
     <Sequence from={-segment.from}>
       <ToolForgeFilm audio={false} />
+      <RailLayer barFrom={segment.from} />
     </Sequence>
     {segment.fadeOut ? <FadeToPaper length={segmentLength(segment)} frames={segment.fadeOut} /> : null}
   </>

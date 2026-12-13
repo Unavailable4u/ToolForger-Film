@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 49 of 57 done, 0 claimed.
+**Progress:** 50 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -83,7 +83,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | ready |  |
 | 43 | [Sandcovery scene: the second opinion](docs/patches/43.md) | M | 40 | done |  |
 | 44 | [BoxLite scene: the check survives an outage](docs/patches/44.md) | S | 40 | done |  |
-| 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | ready |  |
+| 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | done |  |
 | 46 | [Architecture and outro with partners](docs/patches/46.md) | M | 40 | done |  |
 
 ## Wave 7

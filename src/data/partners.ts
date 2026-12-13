@@ -9,6 +9,8 @@ export interface CodeExcerpt {
   lines: string[];
 }
 
+export type PartnerCode = CodeExcerpt;
+
 export interface Listing {
   name: string;
   kind: string;

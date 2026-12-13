@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 45 of 57 done, 0 claimed.
+**Progress:** 46 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -72,19 +72,19 @@ Patches in the same wave never depend on each other and own different files, so 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15, 37 | done | shaikh-dotcom |
-| 40 | [Partner kit: pipeline, chips, code block](docs/patches/40.md) | M | 38, 39 | ready |  |
+| 40 | [Partner kit: pipeline, chips, code block](docs/patches/40.md) | M | 38, 39 | done |  |
 
 ## Wave 6
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | done | shaikh-dotcom |
-| 41 | [Opener: all three partners from the first frame](docs/patches/41.md) | M | 40 | blocked |  |
-| 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | blocked |  |
-| 43 | [Sandcovery scene: the second opinion](docs/patches/43.md) | M | 40 | blocked |  |
-| 44 | [BoxLite scene: the check survives an outage](docs/patches/44.md) | S | 40 | blocked |  |
-| 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | blocked |  |
-| 46 | [Architecture and outro with partners](docs/patches/46.md) | M | 40 | blocked |  |
+| 41 | [Opener: all three partners from the first frame](docs/patches/41.md) | M | 40 | ready |  |
+| 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | ready |  |
+| 43 | [Sandcovery scene: the second opinion](docs/patches/43.md) | M | 40 | ready |  |
+| 44 | [BoxLite scene: the check survives an outage](docs/patches/44.md) | S | 40 | ready |  |
+| 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | ready |  |
+| 46 | [Architecture and outro with partners](docs/patches/46.md) | M | 40 | ready |  |
 
 ## Wave 7
 

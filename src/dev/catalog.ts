@@ -20,6 +20,7 @@ import { DEV_PACKAGE_FRAMES, DevPackage } from "./DevPackage";
 import { DEV_CLOCK_FRAMES, DevClock } from "./DevClock";
 import { DEV_COVER_FRAMES, DevCover } from "./DevCover";
 import { DEV_DESK_FRAMES, DevDesk } from "./DevDesk";
+import { DEV_PARTNERS_FRAMES, DevPartners } from "./DevPartners";
 
 export interface DevEntry {
   id: string;
@@ -49,4 +50,5 @@ export const DEV_CATALOG: readonly DevEntry[] = [
   { id: "DevClock", component: DevClock, frames: DEV_CLOCK_FRAMES },
   { id: "DevDesk", component: DevDesk, frames: DEV_DESK_FRAMES },
   { id: "DevCover", component: DevCover, frames: DEV_COVER_FRAMES },
+  { id: "DevPartners", component: DevPartners, frames: DEV_PARTNERS_FRAMES },
 ];

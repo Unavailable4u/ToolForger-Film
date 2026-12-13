@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
+import { FilmAudio } from "./audio/FilmAudio";
 import { CUT, outStarts, segmentLength, type FilmSegment, type InsertId } from "./config/edit";
 import { fonts, theme } from "./config/theme";
 import { STAGE } from "./config/timeline";
@@ -107,5 +108,6 @@ export const ToolForgeCut: React.FC = () => (
         {segment.kind === "film" ? <FilmClip segment={segment} /> : <InsertClip id={segment.id} />}
       </Sequence>
     ))}
+    <FilmAudio />
   </AbsoluteFill>
 );

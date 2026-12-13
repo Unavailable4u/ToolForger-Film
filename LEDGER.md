@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 29 of 48 done, 0 claimed.
+**Progress:** 30 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -81,7 +81,7 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 22a | [S2a Find and write (600-899)](docs/patches/22a.md) | M | 11, 14, 16c, 34, 37 | ready |  |
+| 22a | [S2a Find and write (600-899)](docs/patches/22a.md) | M | 11, 14, 16c, 34, 37 | done | builder |
 | 22b | [S2b Gates one to four (900-1199)](docs/patches/22b.md) | M | 07b, 16c, 34, 37 | ready |  |
 | 22c | [S2c Skip, contain, promote, run (1200-1499)](docs/patches/22c.md) | M | 07b, 16c, 34, 37 | ready |  |
 | 23 | [S3 Reuse (1500-1859)](docs/patches/23.md) | M | 11, 16c, 34, 37 | ready |  |

@@ -14,6 +14,7 @@ interface CachedCall {
   result: TermLine;
   pack?: TermLine;
   label?: string;
+  finished?: LedgerEvent;
 }
 
 const PROMPT_RATE = 1.1;
@@ -48,6 +49,10 @@ function cachedActLines(id: ActId): ActLines {
 
   const selected = act(id);
   let submitted = 0;
+  const events = eventsOf(id);
+  const finished = events.filter((event) => event.type === "forge.call.finished");
+  const runSteps = selected.calls.filter((call) => call.tool === "forge_run").map((call) => call.step);
+  const finishedByStep = new Map(finished.length === runSteps.length ? finished.map((event, index) => [runSteps[index], event] as const) : []);
   const calls = selected.calls.map((call, index) => {
     const turn = selected.turns[index];
     if (!turn) throw new Error(`act ${id} call ${call.step} has no scripted turn`);
@@ -57,7 +62,7 @@ function cachedActLines(id: ActId): ActLines {
     const result = lines.find((line) => line.kind === "result" || line.kind === "error");
     if (!tool || !result) throw new Error(`act ${id} call ${call.step} has incomplete terminal formatting`);
     const label = call.tool === "forge_submit" ? selected.submissions[submitted++]?.tool : undefined;
-    if (!label) return { call, agent, tool, result };
+    if (!label) return { call, agent, tool, result, finished: finishedByStep.get(call.step) };
     const ran = gateOutcome(label, "G3").facts.metrics as { tests_ran?: unknown } | undefined;
     const tests = typeof ran?.tests_ran === "number" ? ran.tests_ran : null;
     return { call, agent, tool, result, pack: formatPackage(label, tests, `${tool.id}:package`), label };
@@ -66,7 +71,7 @@ function cachedActLines(id: ActId): ActLines {
   const built: ActLines = {
     prompt: selected.prompt ? formatPrompt(selected.prompt.text, `prompt:${id}`) : [],
     calls,
-    events: eventsOf(id),
+    events,
     finalAgent: finalTurn ? formatAgent(finalTurn.say, `final:${id}`) : [],
   };
   cache.set(id, built);
@@ -108,10 +113,14 @@ function addLine(lines: TimedTermLine[], line: TermLine, availableAt: number, ty
   lines.push(item);
 }
 
+function pinnedFrame(event: LedgerEvent | undefined, script: PartScript): number | null {
+  if (!event || !script.pins.some((pin) => pin.t >= event.t)) return null;
+  return eventFrame(event, script);
+}
+
 function verdictFrame(label: string, script: PartScript): number | null {
   const verdict = eventsFor(label).find((event) => event.type === "forge.verified" || event.type === "forge.rejected");
-  if (!verdict || !script.pins.some((pin) => pin.t >= verdict.t)) return null;
-  return eventFrame(verdict, script);
+  return pinnedFrame(verdict, script);
 }
 
 function addAgentLines(lines: TimedTermLine[], agentLines: readonly TermLine[], startAt: number): number {
@@ -142,8 +151,13 @@ export function selectTerminalLines(id: ActId, script: PartScript): SelectedTerm
     const nextLineAt = addAgentLines(lines, call.agent, pin.frame);
     addLine(lines, call.tool, nextLineAt);
     if (call.pack) addLine(lines, call.pack, nextLineAt);
-    const answeredAt = call.label ? verdictFrame(call.label, script) : nextLineAt + 1;
-    if (answeredAt !== null) addLine(lines, call.result, call.label ? Math.max(nextLineAt + 1, answeredAt + 1) : answeredAt);
+    const waits = call.label !== undefined || call.finished !== undefined;
+    const answeredAt = call.label
+      ? verdictFrame(call.label, script)
+      : call.finished
+        ? pinnedFrame(call.finished, script)
+        : nextLineAt + 1;
+    if (answeredAt !== null) addLine(lines, call.result, waits ? Math.max(nextLineAt + 1, answeredAt + 1) : answeredAt);
   }
 
   const pinTimes = script.pins.map((pin) => pin.t);

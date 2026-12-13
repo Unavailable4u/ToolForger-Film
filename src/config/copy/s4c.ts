@@ -1,5 +1,16 @@
 export const s4cCopy = {
-  cap1: "G6 plants six decoy secrets, closes the network and watches.",
-  cap2: "The tool reads the decoys. G6 fails it.",
+  cap1Before: "G6 closes the network, plants",
+  cap1After: "decoys and watches.",
+  cap2: "The tool reads decoys. G6 fails it.",
   cap3: "Rejected. It never became active.",
+  readInside: "Decoys were read inside the sandbox. No network.",
+  pacedBefore: "Paced for reading: the recorded reads are within",
+  pacedAfter: "ms of each other.",
+  failed: "failed",
+  decoyEvents: "decoy events",
+  decoysPlanted: "decoys planted",
+  inputs: "inputs run",
+  of: "of",
+  egress: "egress",
+  report: "Blast Radius report",
 } as const;

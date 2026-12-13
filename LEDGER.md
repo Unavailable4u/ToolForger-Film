@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 35 of 48 done, 0 claimed.
+**Progress:** 36 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -87,7 +87,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 23 | [S3 Reuse (1500-1859)](docs/patches/23.md) | M | 11, 16c, 34, 37 | done |  |
 | 24a | [S4a Poisoned file, caught at G1 (1860-2159)](docs/patches/24a.md) | M | 07b, 14, 16c, 34, 37 | done |  |
 | 24b | [S4b The quiet variant (2160-2459)](docs/patches/24b.md) | M | 07b, 16c, 34, 37 | done |  |
-| 24c | [S4c Decoys at G6 (2460-2759)](docs/patches/24c.md) | M | 08a, 08b, 16c, 34, 37 | ready |  |
+| 24c | [S4c Decoys at G6 (2460-2759)](docs/patches/24c.md) | M | 08a, 08b, 16c, 34, 37 | done |  |
 | 24d | [S4d The honest tool (2760-3059)](docs/patches/24d.md) | M | 07b, 14, 16c, 34, 37 | ready |  |
 | 25 | [S5 Session: blackjack_session (3060-3659)](docs/patches/25.md) | L | 07b, 10, 16c, 34, 37 | ready |  |
 | 26 | [S6 Ledger (3660-4079)](docs/patches/26.md) | L | 09, 16c, 34, 37 | ready |  |

@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 50 of 57 done, 0 claimed.
+**Progress:** 52 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -79,8 +79,8 @@ Patches in the same wave never depend on each other and own different files, so 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | done | shaikh-dotcom |
-| 41 | [Opener: all three partners from the first frame](docs/patches/41.md) | M | 40 | ready |  |
-| 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | ready |  |
+| 41 | [Opener: all three partners from the first frame](docs/patches/41.md) | M | 40 | done |  |
+| 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | done |  |
 | 43 | [Sandcovery scene: the second opinion](docs/patches/43.md) | M | 40 | done |  |
 | 44 | [BoxLite scene: the check survives an outage](docs/patches/44.md) | S | 40 | done |  |
 | 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | done |  |
@@ -106,8 +106,8 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | blocked |  |
-| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | blocked |  |
+| 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | ready |  |
+| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | ready |  |
 
 ## Wave 9
 

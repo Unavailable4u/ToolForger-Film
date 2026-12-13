@@ -36,7 +36,7 @@ const OUTAGE_Y = 790;
 const run = boxliteRun();
 
 const Outage: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < SKIPPED_AT) return null;
+  if (frame < INTRO_AT) return null;
   return (
     <div
       style={{
@@ -53,7 +53,7 @@ const Outage: React.FC<{ frame: number }> = ({ frame }) => {
         fontSize: 30,
         lineHeight: "38px",
         whiteSpace: "nowrap",
-        ...riseStyle(riseProgress(frame, SKIPPED_AT)),
+        ...riseStyle(riseProgress(frame, INTRO_AT)),
       }}
     >
       {copy.outage}

@@ -16,17 +16,17 @@ const BARE_FROM = LENGTH - 8;
 const FADE_START = 276;
 const FADE_FRAMES = 14;
 
-const INTRO_OUT_START = 44;
+const INTRO_OUT_START = 30;
 const INTRO_OUT_FRAMES = 14;
-const INTRO_END = 60;
+const INTRO_END = 45;
 
-const PIPELINE_IN = { start: 60, end: 102 };
+const PIPELINE_IN = { start: 45, end: 87 };
 
 const BEATS = {
-  wellknown: { from: 60, to: 120 },
-  sandcovery: { from: 120, to: 180 },
-  boxlite: { from: 180, to: 240 },
-  person: { from: 240, to: BARE_FROM },
+  wellknown: { from: 45, to: 105 },
+  sandcovery: { from: 105, to: 165 },
+  boxlite: { from: 165, to: 225 },
+  person: { from: 225, to: BARE_FROM },
 } as const;
 
 const NAMES: readonly PartnerId[] = ["wellknown", "sandcovery", "boxlite"];
@@ -100,19 +100,19 @@ const Overlay: React.FC<{ frame: number }> = ({ frame }) => {
         : frame >= BEATS.sandcovery.from
           ? { id: "sandcovery", from: BEATS.sandcovery.from }
           : frame >= BEATS.wellknown.from
-            ? { id: "wellknown", from: 78 }
+            ? { id: "wellknown", from: 63 }
             : undefined;
 
   const results: Partial<Record<PartnerId, PipelineResult>> = {};
   if (frame >= BEATS.sandcovery.from && frame < BEATS.boxlite.from) {
-    results.sandcovery = { label: sandcovery.status, tone: sandcovery.status === "agreed" ? "ok" : "bad", from: 132 };
+    results.sandcovery = { label: sandcovery.status, tone: sandcovery.status === "agreed" ? "ok" : "bad", from: 117 };
   }
   if (frame >= BEATS.boxlite.from) {
     results.sandcovery = { label: openCopy.simulatedOutage, tone: "skipped", from: BEATS.boxlite.from };
     results.boxlite = {
       label: `${openCopy.tookOver}: ${boxlite.status}`,
       tone: boxlite.status === "agreed" ? "ok" : "bad",
-      from: 198,
+      from: 183,
     };
   }
 
@@ -153,11 +153,11 @@ const Overlay: React.FC<{ frame: number }> = ({ frame }) => {
 export const OPEN: InsertModule = {
   overlay: Overlay,
   cues: [
-    { cue: "tick", frame: 78 },
+    { cue: "tick", frame: 63 },
     { cue: "tick", frame: BEATS.sandcovery.from },
-    { cue: "pass", frame: 132 },
+    { cue: "tick", frame: 117 },
     { cue: "amber", frame: BEATS.boxlite.from },
-    { cue: "tick", frame: 198 },
+    { cue: "tick", frame: 183 },
     { cue: "stamp", frame: BEATS.person.from },
   ],
 };

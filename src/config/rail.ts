@@ -25,7 +25,7 @@ export const RAIL_ROWS: readonly RailRow[] = [
   { from: 1860, to: 2459, active: "none", copyKey: "second" },
   { from: 2460, to: 2759, active: "none", copyKey: "decoys" },
   { from: 2760, to: 3059, active: "person", copyKey: "verified" },
-  { from: 3660, to: 4079, active: "person", copyKey: "ledger" },
+  { from: 3672, to: 4079, active: "person", copyKey: "ledger" },
 ];
 
 export function railRowAt(sourceFrame: number): RailRow | null {

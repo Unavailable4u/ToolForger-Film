@@ -6,6 +6,7 @@ import { Caption } from "../fx/Caption";
 import { ArchitectureDiagram } from "../gfx/ArchitectureDiagram";
 import { ARCH_EDGES, ARCH_NODE_IDS, PARTNER_EDGES, PARTNER_NODES } from "../gfx/archLayout";
 import { clamp01, mapRange, signature } from "../lib/ease";
+import { S7 } from "./S7Measured";
 import type { SceneModule, SceneOverlay } from "./types";
 import { DESK_HIDDEN } from "./types";
 
@@ -85,9 +86,21 @@ const Overlay: SceneOverlay = ({ frame }) => {
   );
 };
 
+const previous = S7.camera[S7.camera.length - 1];
+
 export const S8: SceneModule = {
   overlay: Overlay,
-  camera: [kf(START, "fullDesk"), kf(END, "fullDesk")],
+  camera: [
+    kf(START, previous.target, {
+      padding: previous.padding,
+      scaleBias: previous.scaleBias,
+      rotateX: previous.rotateX,
+      rotateY: previous.rotateY,
+      rotateZ: previous.rotateZ,
+    }),
+    kf(START + 1, "fullDesk", { ease: "signature", frames: 30 }),
+    kf(END, "fullDesk"),
+  ],
   cursor: [],
   reveal: () => DESK_HIDDEN,
   cues: [],

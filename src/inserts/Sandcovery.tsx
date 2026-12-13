@@ -162,7 +162,7 @@ const Overlay: React.FC<{ frame: number }> = ({ frame }) => {
 const CUES: readonly CueAnchor[] = [
   { cue: "tick", frame: ACTIVE_AT },
   { cue: "click", frame: CODE_AT + 6 },
-  { cue: run.status === "agreed" ? "pass" : "fail", frame: STAMP_AT },
+  { cue: "tick", frame: STAMP_AT },
 ];
 
 export const SANDCOVERY: InsertModule = { overlay: Overlay, cues: CUES };

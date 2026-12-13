@@ -23,7 +23,7 @@ export const CUT: readonly Segment[] = [
   { kind: "insert", id: "sandcovery", length: 300 },
   { kind: "insert", id: "boxlite", length: 240 },
   { kind: "film", from: 1350, to: 3059 },
-  { kind: "film", from: 3660, to: 4079, fadeOut: 8 },
+  { kind: "film", from: 3672, to: 4079, fadeOut: 8 },
   { kind: "film", from: 4440, to: 5099 },
 ];
 

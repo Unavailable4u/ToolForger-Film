@@ -35,7 +35,7 @@ const Stage: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   );
 };
 
-export const ToolForgeFilm: React.FC = () => {
+export const ToolForgeFilm: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const cam = getCameraState(frame, FILM_CAMERA, fps);
@@ -74,7 +74,7 @@ export const ToolForgeFilm: React.FC = () => {
         })}
         <Grain />
       </Stage>
-      <FilmAudio />
+      {audio && <FilmAudio />}
     </FontsReady>
   );
 };

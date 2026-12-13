@@ -203,6 +203,15 @@ export function formatCall(call: AgentCall, turn: ScriptedTurn): TermLine[] {
   return [...say, tool, result];
 }
 
+export function formatPackage(label: string, tests: number | null, id: string): TermLine {
+  const counted = tests === null ? `tests ${globalCopy.notMeasured}` : `${tests} tests`;
+  return {
+    id,
+    kind: "info",
+    runs: [run(" ".repeat(CALL_PREFIX.length), "dim"), run(label, "ink", true), run(`  ${counted}`, "dim")],
+  };
+}
+
 interface EventSpec {
   kind: TermKind;
   tone: TermTone;

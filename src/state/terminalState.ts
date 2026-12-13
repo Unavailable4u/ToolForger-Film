@@ -42,6 +42,15 @@ function actSeparator(id: ActId): TermLine {
   };
 }
 
+function promptedAct(frame: number, script: PartScript): ActId | null {
+  const started = script.markers.filter((item) => item.id === "type:prompt" && item.frame <= frame).map((item) => item.frame);
+  if (started.length === 0) return null;
+  const markedAt = Math.max(...started);
+  if (script.calls.some((pin) => pin.frame >= markedAt && pin.frame <= frame)) return null;
+  const next = script.calls.filter((pin) => pin.frame >= markedAt).sort((a, b) => a.frame - b.frame)[0];
+  return next?.act ?? null;
+}
+
 function currentTyping(lines: readonly TimedTermLine[], frame: number): { id: string; chars: number } | undefined {
   let active: TimedTermLine | undefined;
   for (const item of lines) {
@@ -58,9 +67,14 @@ function currentTyping(lines: readonly TimedTermLine[], frame: number): { id: st
   return { id: active.line.id, chars: prefix + typed };
 }
 
-function promptTyping(prompt: readonly TermLine[], frame: number, start: number): { lines: TermLine[]; typing?: TermTyping } {
+function promptTyping(
+  prompt: readonly TermLine[],
+  frame: number,
+  start: number,
+  charsPerFrame: number,
+): { lines: TermLine[]; typing?: TermTyping } {
   const body = promptBody(prompt);
-  const chars = typedCount(body, frame, start + 1, typingOptions(1.1));
+  const chars = typedCount(body, frame, start + 1, typingOptions(charsPerFrame));
   const result = typePrompt(prompt, chars);
   return { lines: result.lines, typing: result.typing };
 }
@@ -81,7 +95,7 @@ function lineClock(frame: number, script: PartScript): string {
 }
 
 export function terminalAt(frame: number, script: PartScript): TerminalState {
-  const id = currentAct(frame, script);
+  const id = promptedAct(frame, script) ?? currentAct(frame, script);
   const clock = lineClock(frame, script);
   const cursor = cursorAt(frame);
   if (!id) return { title: globalCopy.repo, badge: globalCopy.renderedBadge, lines: [], cursor, scroll: 0, clock };
@@ -95,12 +109,13 @@ export function terminalAt(frame: number, script: PartScript): TerminalState {
   const previousPin = currentPinIndex > 0 ? callPins[currentPinIndex - 1] : undefined;
   const title = `Act ${act(id).number}: ${act(id).title}`;
 
-  if (currentPin && currentPin.act === id && currentPin.frame === frame && previousPin && previousPin.act !== id) {
+  const startsUnprompted = selected.promptAt >= frame;
+  if (startsUnprompted && currentPin && currentPin.act === id && currentPin.frame === frame && previousPin && previousPin.act !== id) {
     return { title, badge: globalCopy.renderedBadge, lines: [actSeparator(id)], cursor, scroll: 0, clock };
   }
 
   const promptIsVisible = selected.prompt.length > 0 && frame >= selected.promptAt;
-  const promptState = promptIsVisible ? promptTyping(selected.prompt, frame, selected.promptAt) : { lines: [] };
+  const promptState = promptIsVisible ? promptTyping(selected.prompt, frame, selected.promptAt, selected.promptRate) : { lines: [] };
   const availableItems = selected.lines.filter((item) => item.availableAt <= frame);
   const timedTyping = currentTyping(availableItems, frame);
   const typing = timedTyping ? { lineId: timedTyping.id, chars: timedTyping.chars } : promptState.typing;
@@ -110,7 +125,7 @@ export function terminalAt(frame: number, script: PartScript): TerminalState {
   let promptCharsBefore = 0;
   for (const line of selected.prompt) {
     if (promptState.lines.some((visible) => visible.id === line.id)) {
-      const arrival = promptCharsBefore === 0 ? selected.promptAt : selected.promptAt + 1 + Math.ceil(promptCharsBefore / 1.1);
+      const arrival = promptCharsBefore === 0 ? selected.promptAt : selected.promptAt + 1 + Math.ceil(promptCharsBefore / selected.promptRate);
       timeById.set(line.id, arrival);
     }
     promptCharsBefore += line.runs.slice(1).reduce((total, run) => total + Array.from(run.text).length, 0);

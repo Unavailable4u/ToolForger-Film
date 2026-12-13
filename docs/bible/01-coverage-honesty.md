@@ -1,6 +1,6 @@
 # Coverage and honesty
 
-The film shows one recorded run. It claims what that run shows and nothing more.
+The film shows one recorded run, plus separate partner runs that are labelled as separate. It claims what those runs show and nothing more. Partner rules are in [08-partners.md](08-partners.md).
 
 ## Facts that must stay true on screen
 
@@ -32,4 +32,4 @@ Never: secure, secured, safe, provably, unhackable, bulletproof, foolproof, guar
 
 ## Numbers
 
-Every number on screen is read from `src/data`. A missing value shows "not measured", never 0 and never an empty cell. A ratio is shown only beside the two numbers it came from.
+Every number on screen is read from `src/data` (the recording in `evidence.json`, the partner runs in `partners.json`). A missing value shows "not measured", never 0 and never an empty cell. A ratio is shown only beside the two numbers it came from.

@@ -1,8 +1,15 @@
 export const s7Copy = {
   cap1: "What this recording does not show.",
+  cap2: "Nothing measured, nothing claimed.",
+  cap3: "One recorded run, not a benchmark.",
   attacks: "Attack catalogue",
+  catalogued: "attacks catalogued",
   attacksNote: "attacks catalogued, results not measured",
+  attackResults: "Attack results",
   bench: "Benchmark",
   challenger: "Challenger",
+  challengerNote: "gate G5",
+  tokens: "Token counts",
+  tokensNote: "whole recording",
   limitsHeading: "Known limits, in the project's own words",
 } as const;

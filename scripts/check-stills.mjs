@@ -8,7 +8,7 @@ import { tsImport } from "tsx/esm/api";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 
-const COMPOSITION = "ToolForgeFilm";
+const COMPOSITION = "ToolForgeCut";
 const outDir = path.join(root, "out", "check");
 
 const unwrap = (ns) => {
@@ -19,18 +19,41 @@ const unwrap = (ns) => {
 const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const timeline = unwrap(await tsImport("../src/config/timeline.ts", import.meta.url));
-const { CUT_FRAMES, SCENES, SCENE_ORDER, TOTAL, sceneAt, partAt } = timeline;
+const { CUT_FRAMES, SCENES, SCENE_ORDER, sceneAt, partAt } = timeline;
+const edit = unwrap(await tsImport("../src/config/edit.ts", import.meta.url));
+const { CUT, CUT_JOINS, CUT_TOTAL, outStarts, segmentAt, segmentLength, toOutput, toSource } = edit;
+
+const describe = (frame) => {
+  const { segment, offset } = segmentAt(frame);
+  if (segment.kind === "insert") return `${segment.id} insert +${offset}`;
+  const source = toSource(frame);
+  const scene = sceneAt(source);
+  const part = partAt(source);
+  return `film source f${source} ${scene.id}${part ? ` / ${part.id}` : ""} ${scene.name}`;
+};
 
 const wanted = new Map();
 const want = (frame, why) => {
-  if (!Number.isInteger(frame) || frame < 0 || frame >= TOTAL) throw new Error(`check: frame ${frame} (${why}) is outside 0-${TOTAL - 1}`);
+  if (!Number.isInteger(frame) || frame < 0 || frame >= CUT_TOTAL) throw new Error(`check: frame ${frame} (${why}) is outside 0-${CUT_TOTAL - 1}`);
   if (!wanted.has(frame)) wanted.set(frame, []);
   wanted.get(frame).push(why);
 };
-for (const frame of CUT_FRAMES) want(frame, "cut");
+const wantSource = (source, why) => {
+  const frame = toOutput(source);
+  if (frame !== null) want(frame, why);
+};
+CUT.forEach((segment, i) => {
+  want(outStarts[i], "segment first");
+  want(outStarts[i] + segmentLength(segment) - 1, "segment last");
+});
+for (const join of CUT_JOINS) {
+  want(join - 1, "before join");
+  want(join, "after join");
+}
+for (const source of CUT_FRAMES) wantSource(source, "scene cut");
 for (const id of SCENE_ORDER) {
-  want(SCENES[id].start, `${id} first`);
-  want(SCENES[id].end, `${id} last`);
+  wantSource(SCENES[id].start, `${id} first`);
+  wantSource(SCENES[id].end, `${id} last`);
 }
 const frames = [...wanted.keys()].sort((a, b) => a - b);
 
@@ -60,8 +83,8 @@ try {
   await ensureBrowser();
   browser = await openBrowser("chrome");
   const composition = await selectComposition({ serveUrl, id: COMPOSITION, puppeteerInstance: browser, logLevel: "error" });
-  if (composition.durationInFrames !== TOTAL) {
-    failures.push(`composition ${COMPOSITION} has ${composition.durationInFrames} frames, the timeline says ${TOTAL}`);
+  if (composition.durationInFrames !== CUT_TOTAL) {
+    failures.push(`composition ${COMPOSITION} has ${composition.durationInFrames} frames, the cut says ${CUT_TOTAL}`);
   }
 
   for (const frame of frames) {
@@ -100,9 +123,7 @@ try {
 const done = frames.filter((frame) => fs.existsSync(path.join(outDir, fileOf(frame))));
 const figures = done
   .map((frame) => {
-    const scene = sceneAt(frame);
-    const part = partAt(frame);
-    const label = `${scene.id}${part ? ` / ${part.id}` : ""} ${scene.name}`;
+    const label = describe(frame);
     return [
       `<figure style="margin:0;background:#11141b;border:1px solid #232834;border-radius:6px;overflow:hidden">`,
       `<img src="${fileOf(frame)}" alt="frame ${frame}" loading="lazy" style="display:block;width:100%;height:auto">`,

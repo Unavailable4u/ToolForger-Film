@@ -1,10 +1,10 @@
 import type { PartScript } from "../config/script/types";
 import { globalCopy } from "../config/copy/global";
 import { FPS } from "../config/timeline";
-import { act, eventsOf } from "../data/select";
+import { act, eventsFor, eventsOf, gateOutcome } from "../data/select";
 import type { ActId, AgentCall, LedgerEvent } from "../data/types";
 import { frameOf } from "./clock";
-import { formatAgent, formatCall, formatEvent, formatNote, formatPrompt } from "../ui/terminal/format";
+import { formatAgent, formatCall, formatEvent, formatNote, formatPackage, formatPrompt, promptBody } from "../ui/terminal/format";
 import type { TermLine } from "../ui/terminal/types";
 
 interface CachedCall {
@@ -12,7 +12,13 @@ interface CachedCall {
   agent: TermLine[];
   tool: TermLine;
   result: TermLine;
+  pack?: TermLine;
+  label?: string;
+  finished?: LedgerEvent;
 }
+
+const PROMPT_RATE = 1.1;
+const PROMPT_SETTLE = 6;
 
 interface ActLines {
   prompt: TermLine[];
@@ -31,6 +37,7 @@ export interface TimedTermLine {
 export interface SelectedTerminalLines {
   prompt: TermLine[];
   promptAt: number;
+  promptRate: number;
   lines: TimedTermLine[];
 }
 
@@ -41,6 +48,11 @@ function cachedActLines(id: ActId): ActLines {
   if (found) return found;
 
   const selected = act(id);
+  let submitted = 0;
+  const events = eventsOf(id);
+  const finished = events.filter((event) => event.type === "forge.call.finished");
+  const runSteps = selected.calls.filter((call) => call.tool === "forge_run").map((call) => call.step);
+  const finishedByStep = new Map(finished.length === runSteps.length ? finished.map((event, index) => [runSteps[index], event] as const) : []);
   const calls = selected.calls.map((call, index) => {
     const turn = selected.turns[index];
     if (!turn) throw new Error(`act ${id} call ${call.step} has no scripted turn`);
@@ -49,13 +61,17 @@ function cachedActLines(id: ActId): ActLines {
     const tool = lines.find((line) => line.kind === "tool");
     const result = lines.find((line) => line.kind === "result" || line.kind === "error");
     if (!tool || !result) throw new Error(`act ${id} call ${call.step} has incomplete terminal formatting`);
-    return { call, agent, tool, result };
+    const label = call.tool === "forge_submit" ? selected.submissions[submitted++]?.tool : undefined;
+    if (!label) return { call, agent, tool, result, finished: finishedByStep.get(call.step) };
+    const ran = gateOutcome(label, "G3").facts.metrics as { tests_ran?: unknown } | undefined;
+    const tests = typeof ran?.tests_ran === "number" ? ran.tests_ran : null;
+    return { call, agent, tool, result, pack: formatPackage(label, tests, `${tool.id}:package`), label };
   });
   const finalTurn = selected.turns[selected.calls.length];
   const built: ActLines = {
     prompt: selected.prompt ? formatPrompt(selected.prompt.text, `prompt:${id}`) : [],
     calls,
-    events: eventsOf(id),
+    events,
     finalAgent: finalTurn ? formatAgent(finalTurn.say, `final:${id}`) : [],
   };
   cache.set(id, built);
@@ -97,6 +113,16 @@ function addLine(lines: TimedTermLine[], line: TermLine, availableAt: number, ty
   lines.push(item);
 }
 
+function pinnedFrame(event: LedgerEvent | undefined, script: PartScript): number | null {
+  if (!event || !script.pins.some((pin) => pin.t >= event.t)) return null;
+  return eventFrame(event, script);
+}
+
+function verdictFrame(label: string, script: PartScript): number | null {
+  const verdict = eventsFor(label).find((event) => event.type === "forge.verified" || event.type === "forge.rejected");
+  return pinnedFrame(verdict, script);
+}
+
 function addAgentLines(lines: TimedTermLine[], agentLines: readonly TermLine[], startAt: number): number {
   let nextLineAt = startAt;
   for (const line of agentLines) {
@@ -124,7 +150,14 @@ export function selectTerminalLines(id: ActId, script: PartScript): SelectedTerm
     }
     const nextLineAt = addAgentLines(lines, call.agent, pin.frame);
     addLine(lines, call.tool, nextLineAt);
-    addLine(lines, call.result, nextLineAt + 1);
+    if (call.pack) addLine(lines, call.pack, nextLineAt);
+    const waits = call.label !== undefined || call.finished !== undefined;
+    const answeredAt = call.label
+      ? verdictFrame(call.label, script)
+      : call.finished
+        ? pinnedFrame(call.finished, script)
+        : nextLineAt + 1;
+    if (answeredAt !== null) addLine(lines, call.result, waits ? Math.max(nextLineAt + 1, answeredAt + 1) : answeredAt);
   }
 
   const pinTimes = script.pins.map((pin) => pin.t);
@@ -145,7 +178,10 @@ export function selectTerminalLines(id: ActId, script: PartScript): SelectedTerm
   }
 
   lines.sort((a, b) => a.availableAt - b.availableAt);
-  return { prompt: cached.prompt, promptAt, lines };
+  const firstCallAt = pins[0]?.frame ?? promptAt;
+  const room = firstCallAt - promptAt - PROMPT_SETTLE;
+  const promptRate = firstCallAt > promptAt ? Math.max(PROMPT_RATE, promptBody(cached.prompt).length / Math.max(1, room)) : PROMPT_RATE;
+  return { prompt: cached.prompt, promptAt, promptRate, lines };
 }
 
 export function typingOptions(charsPerFrame: number) {

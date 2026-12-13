@@ -10,12 +10,12 @@ import { tsImport } from "tsx/esm/api";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 
-const COMPOSITION = "ToolForgeFilm";
+const COMPOSITION = "ToolForgeCut";
 const outDir = path.join(root, "out", "sheets");
 
 const USAGE = `usage: npm run sheets -- [flags]
   --from A         first frame (default 0)
-  --to B           last frame (default last frame of the film)
+  --to B           last frame (default last frame of the cut)
   --every N        step between frames (default 30)
   --cols N         thumbnails per row (default 6)
   --rows N         rows per sheet (default 4)
@@ -30,7 +30,9 @@ const unwrap = (ns) => {
 };
 
 const timeline = unwrap(await tsImport("../src/config/timeline.ts", import.meta.url));
-const { STAGE, TOTAL, partAt, sceneAt } = timeline;
+const { STAGE, partAt, sceneAt } = timeline;
+const edit = unwrap(await tsImport("../src/config/edit.ts", import.meta.url));
+const { CUT_JOINS, CUT_TOTAL, segmentAt, toSource } = edit;
 
 const fail = (message) => {
   console.error(`sheets: ${message}\n${USAGE}`);
@@ -38,9 +40,9 @@ const fail = (message) => {
 };
 
 const FLAGS = {
-  from: { def: 0, min: 0, max: TOTAL - 1 },
-  to: { def: TOTAL - 1, min: 0, max: TOTAL - 1 },
-  every: { def: 30, min: 1, max: TOTAL },
+  from: { def: 0, min: 0, max: CUT_TOTAL - 1 },
+  to: { def: CUT_TOTAL - 1, min: 0, max: CUT_TOTAL - 1 },
+  every: { def: 30, min: 1, max: CUT_TOTAL },
   cols: { def: 6, min: 1, max: 12 },
   rows: { def: 4, min: 1, max: 12 },
   width: { def: 320, min: 64, max: STAGE.w },
@@ -67,8 +69,12 @@ for (let i = 0; i < argv.length; i++) {
 }
 if (opts.from > opts.to) fail(`--from ${opts.from} is after --to ${opts.to}`);
 
-const frames = [];
-for (let n = opts.from; n <= opts.to; n += opts.every) frames.push(n);
+const wanted = new Set();
+for (let n = opts.from; n <= opts.to; n += opts.every) wanted.add(n);
+for (const join of CUT_JOINS) {
+  for (const n of [join - 1, join]) if (n >= opts.from && n <= opts.to) wanted.add(n);
+}
+const frames = [...wanted].sort((a, b) => a - b);
 const perSheet = opts.cols * opts.rows;
 const chunks = [];
 for (let i = 0; i < frames.length; i += perSheet) chunks.push(frames.slice(i, i + perSheet));
@@ -201,6 +207,21 @@ const GLYPHS = {
   b: ["#....", "#....", "#.##.", "##..#", "#...#", "##..#", "#.##."],
   c: [".....", ".....", ".###.", "#....", "#....", "#...#", ".###."],
   d: ["....#", "....#", ".##.#", "#..##", "#...#", "#..##", ".##.#"],
+  e: [".....", ".....", ".###.", "#...#", "#####", "#....", ".###."],
+  i: ["..#..", ".....", ".##..", "..#..", "..#..", "..#..", ".###."],
+  k: ["#....", "#....", "#..#.", "#.#..", "##...", "#.#..", "#..#."],
+  l: [".##..", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  n: [".....", ".....", "#.##.", "##..#", "#...#", "#...#", "#...#"],
+  o: [".....", ".....", ".###.", "#...#", "#...#", "#...#", ".###."],
+  p: [".....", ".....", "####.", "#...#", "####.", "#....", "#...."],
+  r: [".....", ".....", "#.##.", "##..#", "#....", "#....", "#...."],
+  s: [".....", ".....", ".####", "#....", ".###.", "....#", "####."],
+  t: [".#...", ".#...", "###..", ".#...", ".#...", ".#..#", "..##."],
+  v: [".....", ".....", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+  w: [".....", ".....", "#...#", "#...#", "#.#.#", "#.#.#", ".#.#."],
+  x: [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+  y: [".....", ".....", "#...#", "#...#", ".####", "....#", ".###."],
+  "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
 };
 
 const BG = [11, 14, 20];
@@ -246,7 +267,12 @@ const blit = (canvas, cw, thumb, x, y) => {
 };
 
 const pad = (n) => String(n).padStart(4, "0");
-const tagOf = (frame) => (partAt(frame) ?? sceneAt(frame)).id;
+const labelOf = (frame) => {
+  const { segment, offset } = segmentAt(frame);
+  if (segment.kind === "insert") return `${frame} ${segment.id} +${offset}`;
+  const source = toSource(frame);
+  return `${frame} ${(partAt(source) ?? sceneAt(source)).id} ${source}`;
+};
 
 const compose = (items) => {
   const tw = items[0].thumb.width;
@@ -262,7 +288,7 @@ const compose = (items) => {
     const y = MARGIN + Math.floor(i / opts.cols) * (cellH + GAP);
     blit(canvas, width, item.thumb, x, y);
     fillRect(canvas, width, x, y + th, tw, LABEL_H, STRIP);
-    drawText(canvas, width, x + 6, y + th + Math.floor((LABEL_H - 7 * TEXT_SCALE) / 2), `${item.frame} ${tagOf(item.frame)}`, INK);
+    drawText(canvas, width, x + 6, y + th + Math.floor((LABEL_H - 7 * TEXT_SCALE) / 2), labelOf(item.frame), INK);
   });
   return { width, height, canvas };
 };

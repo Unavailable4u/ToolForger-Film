@@ -1,3 +1,14 @@
-import { EMPTY_SCRIPT, type PartScript } from "./types";
+import type { PartScript } from "./types";
 
-export const S7_SCRIPT: PartScript = EMPTY_SCRIPT;
+const ATTACKS_AT = 4080;
+const BENCH_AT = 4170;
+
+export const S7_SCRIPT: PartScript = {
+  pins: [],
+  calls: [],
+  dash: [
+    { frame: ATTACKS_AT, route: "attacks" },
+    { frame: BENCH_AT, route: "bench" },
+  ],
+  markers: [],
+};

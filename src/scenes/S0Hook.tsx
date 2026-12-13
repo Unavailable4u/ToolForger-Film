@@ -21,7 +21,7 @@ const packageSizeBytes = packageFiles.reduce((total, file) => total + file.bytes
 const packageStatus = toolStatusAt(firstToolLabel, 0);
 
 const SHELF = { x: 300, y: 700, w: 1320 };
-const PACKAGE = { x: 580, y: 277, w: 760, bodyWidth: 760, bodyHeight: 525 };
+const PACKAGE = { x: 580, y: 279, w: 760, bodyWidth: 760, bodyHeight: 525 };
 
 const Overlay: SceneOverlay = ({ frame }) => {
   const push = 1 + 0.03 * clamp01(frame / 299);

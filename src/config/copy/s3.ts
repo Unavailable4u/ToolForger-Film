@@ -7,4 +7,7 @@ export const s3Copy = {
   requests: "requests",
   wall: "wall time",
   tokens: "tokens (estimated)",
+  recorded: "recorded",
+  shown: "shown over",
+  checker: "hidden checker",
 } as const;

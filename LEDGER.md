@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 42 of 48 done, 0 claimed.
+**Progress:** 43 of 48 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -42,7 +42,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 04 | [Dashboard shell: window, header, live page](docs/patches/04.md) | M | 01, 02 | done |  |
 | 07a | [GateRail (static)](docs/patches/07a.md) | S | 01 | done |  |
-| 32a | [Render pipeline](docs/patches/32a.md) | M | 00, 34 | ready |  |
+| 32a | [Render pipeline](docs/patches/32a.md) | M | 00, 34 | done |  |
 
 ## Wave 3
 
@@ -98,7 +98,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | ready |  |
-| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37 | blocked |  |
+| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37 | ready |  |
 
 ## Wave 9
 

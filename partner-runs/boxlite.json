@@ -1,0 +1,21 @@
+{
+  "ref": "sqlite_query@1.0.0",
+  "provider": "boxlite",
+  "status": "agreed",
+  "summary": "10 tests passed, the examples matched, and 10 of 10 tests notice when the tool returns nothing",
+  "hints": [
+    "sandcovery was tried first and did not check it: the provider could not run it: sandcovery could not open a sandbox (sandcovery did not answer the create (URLError))"
+  ],
+  "metrics": {
+    "examples_checked": 2,
+    "examples_live_skipped": 0,
+    "tests_ran": 10,
+    "tests_passed": 10,
+    "tests_failed": 0,
+    "tests_errors": 0,
+    "tests_skipped": 0,
+    "examples_failed": 0,
+    "tests_failing_with_stub": 10
+  },
+  "checked_at": "2026-12-13T09:14:12Z"
+}

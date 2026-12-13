@@ -1,0 +1,63 @@
+{
+  "query": "answer a question over a SQLite database file",
+  "asked_at": "2026-12-13T08:59:00Z",
+  "status": "ok",
+  "note": null,
+  "candidates": [
+    {
+      "id": "ag_233cww6s55ut",
+      "name": "DataClawe \u2014 Database as a Utility",
+      "kind": "mcp_server",
+      "description": "AI-native database utility. Talk to your DB in plain language. No SQL. MySQL & PostgreSQL.",
+      "url": "https://mcp.dataclawe.com/sse",
+      "score": 0.577,
+      "observed": "live",
+      "publisher": "com.dataclawe",
+      "claim_verified": false
+    },
+    {
+      "id": "ag_4sa9h9mczxdn",
+      "name": "AI for Database",
+      "kind": "mcp_server",
+      "description": "Ask your databases questions in plain English, run read-only SQL and set up data alerts.",
+      "url": "https://mcp.aifordatabase.com/mcp",
+      "score": 0.568,
+      "observed": "live",
+      "publisher": "com.aifordatabase",
+      "claim_verified": false
+    },
+    {
+      "id": "ag_zxs6s8dg6f89",
+      "name": "nlqdb \u2014 analytical memory for AI agents",
+      "kind": "mcp_server",
+      "description": "Analytical memory for AI agents: a real Postgres queried in plain English over MCP. One command.",
+      "url": "https://mcp.nlqdb.com/mcp",
+      "score": 0.562,
+      "observed": "live",
+      "publisher": "com.nlqdb",
+      "claim_verified": true
+    },
+    {
+      "id": "ag_5cd84dysugva",
+      "name": "Fairquery Agent Trust & Data Safety",
+      "kind": "mcp_server",
+      "description": "PII/secret redaction, email checks, sanctions screening and OSV vulnerability lookups for AI agents.",
+      "url": "https://mcp.getfairquery.com/mcp",
+      "score": 0.562,
+      "observed": "live",
+      "publisher": "fairquery",
+      "claim_verified": true
+    },
+    {
+      "id": "ag_743pbkbxhmxk",
+      "name": "Diogenes Database Intelligence & SQL Engine MCP",
+      "kind": "mcp_server",
+      "description": "Database intelligence, AST SQL injection auditing, query optimization & schema guards.",
+      "url": "https://diogenesgateway.com/mcp/database-intelligence",
+      "score": 0.553,
+      "observed": "live",
+      "publisher": "stand-out-of-my-sun",
+      "claim_verified": false
+    }
+  ]
+}

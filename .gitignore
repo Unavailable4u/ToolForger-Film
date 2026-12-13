@@ -8,3 +8,4 @@ prompts-out/
 .DS_Store
 Thumbs.db
 *.patch
+.venv-voice/

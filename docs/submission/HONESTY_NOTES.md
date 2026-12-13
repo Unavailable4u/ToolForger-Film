@@ -43,3 +43,7 @@ What the film is, what it is not, and where each claim can be checked. The film 
 | Recording and counts | `src/data/evidence.json`, captured from `demo/recordings/main/` in the ToolForge repository |
 | Known limits, in the project's own words | `docs/KNOWN_LIMITATIONS.md` in the ToolForge repository |
 | The text of every caption | `out/submission/captions.srt`, built from the copy files by `npm run submission` |
+
+## Narration
+
+The narrated copy uses a synthetic voice. Every line is a caption from the film or a part of one. Credit it in the video description: "Voice: Pocket TTS by Kyutai (CC BY 4.0), jane voice from the VCTK corpus (CC BY 4.0)."

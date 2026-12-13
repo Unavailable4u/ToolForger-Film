@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 52 of 57 done, 0 claimed.
+**Progress:** 56 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -106,23 +106,23 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | ready |  |
-| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | ready |  |
+| 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | done |  |
+| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | done |  |
 
 ## Wave 9
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37, 39, 41, 42, 43, 44, 45, 46 | blocked |  |
+| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37, 39, 41, 42, 43, 44, 45, 46 | done |  |
 
 ## Wave 10
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 35b | [Polish from the QA list](docs/patches/35b.md) | M | 35a | blocked |  |
+| 35b | [Polish from the QA list](docs/patches/35b.md) | M | 35a | done |  |
 
 ## Wave 11
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 36 | [Release checklist and final render](docs/patches/36.md) | S | 30b, 33, 35b | blocked |  |
+| 36 | [Release checklist and final render](docs/patches/36.md) | S | 30b, 33, 35b | ready |  |

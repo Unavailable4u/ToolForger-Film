@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 43 of 57 done, 0 claimed.
+**Progress:** 44 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -65,7 +65,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34, 37 | done | builder |
 | 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34, 37 | done |  |
 | 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | done |  |
-| 39 | [The cut: slot new scenes between finished ones](docs/patches/39.md) | M | 37 | ready |  |
+| 39 | [The cut: slot new scenes between finished ones](docs/patches/39.md) | M | 37 | done | builder |
 
 ## Wave 5
 

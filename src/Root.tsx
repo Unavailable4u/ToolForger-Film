@@ -1,11 +1,22 @@
 import React from "react";
 import { Composition } from "remotion";
+import { ToolForgeCut } from "./ToolForgeCut";
 import { ToolForgeFilm } from "./ToolForgeFilm";
 import { DEV_CATALOG } from "./dev/catalog";
+import { CUT_TOTAL } from "./config/edit";
 import { FPS, STAGE, TOTAL } from "./config/timeline";
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="ToolForgeCut" component={ToolForgeCut} durationInFrames={CUT_TOTAL} fps={FPS} width={STAGE.w} height={STAGE.h} />
+    <Composition
+      id="ToolForgeCut-Preview"
+      component={ToolForgeCut}
+      durationInFrames={CUT_TOTAL}
+      fps={FPS}
+      width={STAGE.w / 2}
+      height={STAGE.h / 2}
+    />
     <Composition id="ToolForgeFilm" component={ToolForgeFilm} durationInFrames={TOTAL} fps={FPS} width={STAGE.w} height={STAGE.h} />
     <Composition
       id="ToolForgeFilm-Preview"

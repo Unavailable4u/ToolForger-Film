@@ -10,8 +10,8 @@ import { ensureBrowser, renderFrames, renderMedia, selectComposition } from "@re
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 
-const FILM = "ToolForgeFilm";
-const PREVIEW = "ToolForgeFilm-Preview";
+const FILM = "ToolForgeCut";
+const PREVIEW = "ToolForgeCut-Preview";
 const outDir = path.join(root, "out");
 const framesDir = path.join(outDir, "frames");
 

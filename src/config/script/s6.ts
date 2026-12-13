@@ -1,3 +1,10 @@
-import { EMPTY_SCRIPT, type PartScript } from "./types";
+import type { PartScript } from "./types";
 
-export const S6_SCRIPT: PartScript = EMPTY_SCRIPT;
+const LIVE_AT = 3672;
+
+export const S6_SCRIPT: PartScript = {
+  pins: [],
+  calls: [],
+  dash: [{ frame: LIVE_AT, route: "live" }],
+  markers: [],
+};

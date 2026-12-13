@@ -4,7 +4,7 @@ Patches own separate files, so two ready patches never edit the same source. Giv
 
 The shared files are `docs/plan/status.json` and `LEDGER.md`. On a merge conflict keep both entries in `status.json`, then run `npm run ledger -- write`.
 
-Two exceptions to file ownership: patch 16c may add `data-anchor` attributes to existing components, and patch 35b may fix defects in any scene, graphic, interface, state, copy or script file once the owners are done.
+Exceptions to file ownership: patch 16c may add `data-anchor` attributes to existing components; patch 35b may fix defects in any scene, insert, graphic, interface, state, copy or script file once the owners are done; patches 38, 39, 40, 45, 46 and 30b may change the files listed under ALSO EDITS in their briefs. Of those, 39, 45 and 30b all touch `src/ToolForgeCut.tsx`, so merge 39 first and then the other two one at a time.
 
 ## Changing the plan
 

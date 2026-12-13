@@ -3,14 +3,14 @@
 ## Stills
 
 ```bash
-npx remotion still src/index.ts ToolForgeFilm out/stills/film-900.png --frame=900
+npx remotion still src/index.ts ToolForgeCut out/stills/cut-900.png --frame=900
 ```
 
 Open the still and look at it. A passing typecheck says nothing about what is on screen. On first use Remotion downloads its own headless Chrome.
 
 ## Deliverable
 
-`out/toolforge-film.mp4`: 1920×1080, 30 fps, 170.0 s, H.264 yuv420p at CRF 18, AAC audio. `out/` is not committed.
+`out/toolforge-film.mp4`, rendered from `ToolForgeCut`: 1920×1080, 30 fps, 156.0 s, H.264 yuv420p at CRF 18, AAC audio. `out/` is not committed.
 
 ## Before release
 

@@ -1,8 +1,10 @@
 # ToolForge film
 
-A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https://github.com/Unavailable4u/Tool-Forge): 1920×1080, 30 fps, 5100 frames (170 s). Everything on screen is drawn by code from a recorded ToolForge run.
+A code-driven [Remotion](https://www.remotion.dev) film about [ToolForge](https://github.com/Unavailable4u/Tool-Forge): 1920×1080, 30 fps. Everything on screen is drawn by code from a recorded ToolForge run and from separate, labelled runs with Wellknown, Sandcovery and BoxLite.
 
-**State: starter repository.** The engine, the evidence, the contracts and the plan are here. The scenes, pages, graphics, sound and render tooling are built by the 46 patches in [LEDGER.md](LEDGER.md). Until then the film renders as an empty desk on the stage background.
+The delivered film is the cut, 4680 frames (156 s): see [docs/guide/partner-film.md](docs/guide/partner-film.md). The 5100-frame source film stays underneath it.
+
+**State:** the source film is built. The partner cut, sound and final render are the open patches in [LEDGER.md](LEDGER.md).
 
 ## Setup
 

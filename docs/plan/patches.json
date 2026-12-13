@@ -1207,7 +1207,7 @@
     },
     {
       "id": "30b",
-      "title": "Cue map and FilmAudio",
+      "title": "Cue map and FilmAudio for the cut",
       "size": "M",
       "needs": [
         "20",
@@ -1225,18 +1225,24 @@
         "27",
         "28",
         "29",
-        "30a"
+        "30a",
+        "39",
+        "41",
+        "42",
+        "43",
+        "44"
       ],
       "owns": [
         "src/config/sfx.ts",
         "src/audio/FilmAudio.tsx",
         "docs/notes/30b.md"
       ],
-      "body": "GOAL: place every sound on the timeline and mount it.\n\nCREATE\n- src/config/sfx.ts: `SFX_CUES: SfxCue[]` (`{ cue, file, volume, frame }`; extend the interface in this file, it is yours). Frames come from three sources: (1) the markers in `FILM_SCRIPT` (use the vocabulary in docs/CONTRACTS.md: `gate:*:passed` -> pass, `gate:*:failed` -> fail, `gate:G5:skipped` -> amber, `promote` -> stamp, `decoy:read` -> thud, `rewind` -> rewind, `submit` -> whoosh, `type:prompt` -> key loop); (2) scene starts from `SCENES` (whoosh/tick on hard cuts listed in `CUT_FRAMES`); (3) a short list of fixed frames you read from the finished scenes (title lines, captions): derive them from `SceneModule` data or copy-lines frames where a scene exports them; do not guess.\n- src/audio/FilmAudio.tsx: `FilmAudio` mounts the pad under the whole film (volume ramps in the first 60 frames, out in the last 60) and each cue as a `<Sequence>` around `<Audio src={staticFile(...)}>` from `remotion`. No cue may start before frame 0 or end after the last frame. Every hit lands on a multiple of 15 or exactly on its marker.\n- All files must exist (`npm run sfx:check`).",
+      "body": "GOAL: place every sound on the OUTPUT timeline of the cut and mount it once.\n\nCREATE\n- src/config/sfx.ts: `SFX_CUES: SfxCue[]` (`{ cue, file, volume, frame }`, `frame` is an output frame; extend the interface in this file, it is yours). Three sources:\n  1. markers in `FILM_SCRIPT`, passed through `toOutput` and dropped when it returns null (`gate:*:passed` -> pass, `gate:*:failed` -> fail, `gate:G5:skipped` -> amber, `promote` -> stamp, `decoy:read` -> thud, `rewind` -> rewind, `submit` -> whoosh, `type:prompt` -> key loop);\n  2. the `cues` of each insert, offset by its output start, and a whoosh or tick at each of `CUT_JOINS`;\n  3. a short list of fixed source frames read from the finished scenes (captions, title lines). Do not guess.\n- src/audio/FilmAudio.tsx: the pad under the whole cut (ramp over the first and last 60 frames) and each cue as a `<Sequence>` around `<Audio src={staticFile(...)}>`. No cue starts before frame 0 or ends after `CUT_TOTAL`.\n\nALSO EDITS src/ToolForgeCut.tsx: mount `<FilmAudio />` once. Run `npm run sfx` first so the files exist.",
       "story": "",
       "refs": [],
       "bible": [
-        "06-audio"
+        "06-audio",
+        "08-partners"
       ],
       "checks": [
         "npm run typecheck",
@@ -1317,7 +1323,13 @@
         "28",
         "29",
         "32a",
-        "37"
+        "37",
+        "39",
+        "41",
+        "42",
+        "43",
+        "44",
+        "46"
       ],
       "owns": [
         "scripts/make-submission-assets.mjs",
@@ -1327,13 +1339,14 @@
         "docs/submission/HONESTY_NOTES.md",
         "docs/notes/33.md"
       ],
-      "body": "GOAL: everything else a submission page asks for.\n\nCREATE\n- src/dev/DevCover.tsx: replaces the stub; keep exports `DevCover` and `DEV_COVER_FRAMES = 1` (already registered in the dev catalog as composition `DevCover`). 1920x1080 cover: mark, wordmark, tagline `s1Copy.tagline`, one honest sentence. No screenshots of the film.\n- scripts/make-submission-assets.mjs (`npm run submission`): stills `out/submission/cover.png` and three frame thumbnails (title, the G6 decoy moment, the ledger), `out/submission/captions.srt` built from the scene copy files and their frames (compute times from frames at 30 fps; one cue per caption line), and `out/submission/film-info.json` (duration, resolution, evidence meta: ToolForge version, recorded date, seed).\n- docs/submission/DESCRIPTION.md: 120-word and 300-word descriptions, 5 tech bullets (Remotion, React, TypeScript, MCP server, MiniLocker sandbox, hash-chained ledger), each claim traceable to the repo README.\n- docs/submission/VOICE_SCRIPT.md: an OPTIONAL narration script timed to the scenes (about 2:50, plain, no hype), every line matching a caption.\n- docs/submission/HONESTY_NOTES.md: the list of honest limits to say out loud (replay of a scripted agent, G5 skipped, results not measured, tokens estimated).\nNo model names, no contributor lines, no code comments in anything you write.",
+      "body": "GOAL: everything else a submission page asks for, leading with how the partners are used.\n\nCREATE\n- src/dev/DevCover.tsx: replaces the stub; keep the exports `DevCover` and `DEV_COVER_FRAMES = 1`. 1920x1080: mark, wordmark, \"Agents that build their own tools.\", a line naming Wellknown, Sandcovery and BoxLite with the job of each, one honest sentence. Readable as a small thumbnail.\n- scripts/make-submission-assets.mjs (`npm run submission`): from `ToolForgeCut`, `out/submission/cover.png`, four thumbnails (opener, Wellknown result, Sandcovery result, the decoy moment), `out/submission/captions.srt` built from the copy files with output times (`toOutput`, drop cut lines), and `out/submission/film-info.json` (duration, resolution, evidence meta, partner run dates).\n- docs/submission/DESCRIPTION.md: 120-word and 300-word versions. First paragraph: the problem and the three partners. A \"How we use each partner\" table (when, what, code file, command). A Human+Tech Week paragraph for area 04: the human need, the improvement, who would adopt it and how. A technology tag list.\n- docs/submission/SLIDES.md: outline of six slides for the presentation material: problem; partner pipeline; one slide per partner; human oversight and architecture.\n- docs/submission/VOICE_SCRIPT.md: OPTIONAL narration, about 2:35, timed to the cut, every line matching a caption.\n- docs/submission/HONESTY_NOTES.md: replay of a scripted agent; partner results are separate runs; the outage was simulated; G5 skipped; second opinion covers the tool's own tests only; provider hardening not measured.\nEach claim traces to the ToolForge repository. No model names, no contributor lines, no code comments.",
       "story": "",
       "refs": [],
       "bible": [
         "01-coverage-honesty",
         "06-audio",
-        "07-render"
+        "07-render",
+        "08-partners"
       ],
       "checks": [
         "npm run typecheck",
@@ -1388,17 +1401,25 @@
         "30b",
         "32b",
         "34",
-        "37"
+        "37",
+        "39",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46"
       ],
       "owns": [
         "docs/notes/35a.md"
       ],
-      "body": "GOAL: look at the whole film honestly and write the defect list. This patch changes no source file; its only output is `docs/notes/35a.md`.\n\nDO\n1. `npm run typecheck`, `npm run evidence:check`, `npm run honesty`, `npm run motion`, `npm run check`.\n2. `npm run sheets -- --from 0 --to 5099 --every 30` and read every sheet; then every scene at `--every 6`.\n3. For each scene check: first and last pose against HANDOFF; captions never over live UI text; every on-screen number traced to evidence (spot-check 20); hostile code never visible; G5 shown as skipped wherever gates are shown; no word from the honesty list; timing on beats; the cursor reaches real anchors.\n4. Write `docs/notes/35a.md`: a table `| id | where (frame) | what is wrong | fix | owner patch |`, severity high/medium/low, ordered by severity. Include the full output of `npm run motion` and `npm run honesty`.\nDo not fix anything here: the polish patch does.",
+      "body": "GOAL: look at the whole film honestly and write the defect list. This patch changes no source file; its only output is `docs/notes/35a.md`.\n\nDO\n1. `npm run typecheck`, `npm run evidence:check`, `npm run honesty`, `npm run motion`, `npm run check`.\n2. `npm run sheets -- --every 30` and read every sheet of the cut; then every insert and every join at `--every 6`.\n3. For each scene check: first and last pose against HANDOFF; captions never over live UI text; every on-screen number traced to evidence (spot-check 20); hostile code never visible; G5 shown as skipped wherever gates are shown; no word from the honesty list; timing on beats; the cursor reaches real anchors.\n   Partner checks: all three names visible on frame 0; every partner result has a RunChip in view; the word simulated stays up through the whole BoxLite scene; every partner number and code line matches `src/data/partners.json`; the rail never covers interface text; no join flashes; `node scripts/capture-partners.mjs --check` passes.\n4. Write `docs/notes/35a.md`: a table `| id | where (frame) | what is wrong | fix | owner patch |`, severity high/medium/low, ordered by severity. Include the full output of `npm run motion` and `npm run honesty`.\nDo not fix anything here: the polish patch does.",
       "story": "",
       "refs": [],
       "bible": [
         "01-coverage-honesty",
-        "07-render"
+        "07-render",
+        "08-partners"
       ],
       "checks": [
         "npm run motion",
@@ -1417,7 +1438,7 @@
       "owns": [
         "docs/notes/35b.md"
       ],
-      "body": "GOAL: fix the defects in `docs/notes/35a.md`, high and medium first.\n\nTHIS PATCH MAY EDIT ANY file under src/scenes, src/gfx, src/ui, src/state, src/config/copy and src/config/script, because every owner patch is finished. Do not edit handoff.ts, types.ts contracts, package.json, or the ledger. List every edited file with the defect id in `docs/notes/35b.md`. Re-run all checks of 35a at the end and paste the results. If a defect needs more than one session, copy it to `docs/notes/35b-leftovers.md` with a proposed new patch id (35c) for the maintainer to add.",
+      "body": "GOAL: fix the defects in `docs/notes/35a.md`, high and medium first.\n\nTHIS PATCH MAY EDIT ANY file under src/scenes, src/inserts, src/gfx, src/ui, src/state, src/config/copy, src/config/script, src/config/edit.ts and src/config/rail.ts, because every owner patch is finished. Do not edit handoff.ts, types.ts contracts, package.json, or the ledger. List every edited file with the defect id in `docs/notes/35b.md`. Re-run all checks of 35a at the end and paste the results. If a defect needs more than one session, copy it to `docs/notes/35b-leftovers.md` with a proposed new patch id (35c) for the maintainer to add.",
       "story": "",
       "refs": [],
       "bible": [
@@ -1445,11 +1466,12 @@
       "owns": [
         "docs/notes/36.md"
       ],
-      "body": "GOAL: produce and verify the deliverables.\n\nDO: `npm run evidence:check`; `npm run render` (full film); `npm run submission`; verify `out/toolforge-film.mp4` with ffprobe (1920x1080, 30 fps, 170.0 s, H.264, AAC audio present, no unintended black frames; the final six frames hold on the warm-paper stage); compare a full-render still at frames 120, 1380, 2620, 3480, 4800 with the Studio stills; run `npm run honesty` one last time. Write `docs/notes/36.md`: file sizes, sha256, ffprobe output, the evidence meta (ToolForge version, recording date, seed), and the three honesty statements the film makes (replay, G5, not measured). If anything fails, list it instead of marking the patch done.",
+      "body": "GOAL: produce and verify the deliverables.\n\nDO: `npm run evidence:check`; `npm run render` (full film); `npm run submission`; verify `out/toolforge-film.mp4` with ffprobe (1920x1080, 30 fps, 156.0 s (or `CUT_TOTAL` / 30 if the cut changed), H.264, AAC audio present, no unintended black frames; the final six frames hold on the warm-paper stage); compare a full-render still at output frames 0, 600, 1500, 1800, 3150 and 4650 with stills of `ToolForgeCut`; run `npm run honesty` one last time. Write `docs/notes/36.md`: file sizes, sha256, ffprobe output, the evidence meta (ToolForge version, recording date, seed), and the honesty statements the film makes (replay, G5, separate partner runs, simulated outage). If anything fails, list it instead of marking the patch done.",
       "story": "",
       "refs": [],
       "bible": [
-        "07-render"
+        "07-render",
+        "08-partners"
       ],
       "checks": [
         "npm run honesty",
@@ -1636,6 +1658,255 @@
       ],
       "note": "Inspect the rendered stills against the dashboard reference. Describe exported look changes and any unrendered compositions in docs/notes/37.md.",
       "phase": "visual system"
+    },
+    {
+      "id": "38",
+      "title": "Partner evidence from real runs",
+      "size": "S",
+      "needs": [
+        "00"
+      ],
+      "owns": [
+        "scripts/capture-partners.mjs",
+        "src/data/partners.json",
+        "src/data/partners.ts",
+        "docs/notes/38.md"
+      ],
+      "body": "GOAL: one data file that holds what the three partners really answered, plus the lines of ToolForge code that call them.\n\nBEFORE YOU START the folder `partner-runs/` must exist, made by the maintainer with the commands in docs/guide/partner-film.md (step 1). If it is missing, stop and say so. Never write any of those files yourself and never invent a result.\n\nCREATE\n- scripts/capture-partners.mjs: reads `partner-runs/{package,wellknown,sandcovery,boxlite}.json` and the ToolForge checkout (`TOOLFORGE_REPO` or ../toolforge), writes `src/data/partners.json`. With `--check` it validates the committed file and writes nothing. Fails with a `Fix:` line when:\n  - `wellknown.status` is not \"ok\";\n  - `sandcovery.status` is not \"agreed\" or `disagreed` (a `skipped` run proves nothing), or `sandcovery.provider` is not \"sandcovery\";\n  - `boxlite.provider` is not \"boxlite\", `boxlite.status` is \"skipped\", or no hint says that sandcovery was tried first;\n  - `sandcovery.ref`, `boxlite.ref` and `package.ref` differ;\n  - any value looks like a key (a long unbroken token after `sk`, `key`, `token`, `Bearer`), or holds a home folder path.\n- src/data/partners.json: `{ schema, capturedAt, toolforgeCommit, tool: { ref, codeSha, sameCodeAsRecording }, wellknown: { askedAt, query, status, count, listings[] }, sandcovery: {...}, boxlite: {..., firstSkippedBecause, outageSimulated: true}, code: { wellknown, sandcovery, boxlite, takeover } }`.\n  - `sameCodeAsRecording` is true only when `package.code_sha` starts with `facts.code_sha` of the `forge.submitted` event for the same tool in `src/data/evidence.json` (the recording keeps a short prefix).\n  - `listings`: the first three in the order the index returned them (name, kind, observed, publisher). No description, no URL, no reordering, no picking.\n  - each `code` entry: `{ file, startLine, lines[] }`, at most 6 lines, located by searching for an anchor string, not by a typed line number: wellknown = `secretscan.scan(text)` in partners/wellknown.py; sandcovery = `deny_all` in partners/sandcovery.py (the request and the confirmation check); boxlite = `\"disabled\"` in partners/boxlite.py; takeover = `first.status != SKIPPED` in services/corroborate.py.\n- src/data/partners.ts: types and the selectors `partners`, `wellknownRun()`, `sandcoveryRun()`, `boxliteRun()`, `partnerCode(id)`, `runDate(iso)` (a short date such as \"13 Dec 2026\").\n\nALSO EDITS tools/audit-honesty.mjs: add `src/inserts` to `TEXT_DIRS`, and add `src/data/partners.json` to the attribution skip list (listing names are third-party text).\n\nCommit `partner-runs/` with the patch: it is the raw evidence.",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "node scripts/capture-partners.mjs",
+        "node scripts/capture-partners.mjs --check",
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "39",
+      "title": "The cut: slot new scenes between finished ones",
+      "size": "M",
+      "needs": [
+        "37"
+      ],
+      "owns": [
+        "src/config/edit.ts",
+        "src/ToolForgeCut.tsx",
+        "src/inserts/types.ts",
+        "src/inserts/index.ts",
+        "docs/notes/39.md"
+      ],
+      "body": "GOAL: a new composition `ToolForgeCut` that plays parts of the finished film with new full-screen scenes between them. No finished scene changes a frame number.\n\nHOW: a film segment is `<Sequence from={out} durationInFrames={len}><Sequence from={-src}><ToolForgeFilm audio={false} /></Sequence></Sequence>`. This was tried: output frames are pixel-identical to the source frames.\n\nCREATE\n- src/config/edit.ts: `CUT: Segment[]` in the order of the table in docs/bible/05-scenes.md, `CUT_TOTAL` (4680), `outStarts`, `toOutput(sourceFrame): number | null` (null when that frame is not in the cut), `toSource(outputFrame)`, `segmentAt(outputFrame)`, `CUT_JOINS`. A segment is `{ kind: \"film\", from, to, fadeOut? }` or `{ kind: \"insert\", id, length }`. Removing one row must be all it takes to drop a scene.\n- src/ToolForgeCut.tsx: renders `CUT`. `fadeOut` covers the last N frames of a film segment with rising `theme.paper` (use 8 on the segment that ends at source 4079).\n- src/inserts/types.ts: `InsertModule { overlay: React.FC<{ frame: number }>; cues: readonly CueAnchor[] }`.\n- src/inserts/{Open,Wellknown,Sandcovery,BoxLite}.tsx: stubs that show the scene name on paper, exporting `OPEN`, `WELLKNOWN`, `SANDCOVERY`, `BOXLITE` with the lengths of the cut table. Patches 41 to 44 own and replace them.\n- src/inserts/index.ts: re-exports the four.\n\nALSO EDITS\n- src/Root.tsx: register `ToolForgeCut` and `ToolForgeCut-Preview`.\n- src/ToolForgeFilm.tsx: add the prop `audio?: boolean` (default true) around `<FilmAudio />`.\n- scripts/render.mjs: `FILM` and `PREVIEW` become the two cut compositions.\n- scripts/check-stills.mjs, scripts/make-sheets.mjs: use `ToolForgeCut`, `CUT_TOTAL` and `CUT_JOINS`; label each still with the segment and the source frame.\n`npm run motion` keeps checking the source scenes and needs no change.",
+      "story": "Look at the stills either side of every join. Nothing may flash, and no half-faded caption may be cut in two.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run check",
+        "npm run sheets -- --every 60",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "40",
+      "title": "Partner kit: pipeline, chips, code block",
+      "size": "M",
+      "needs": [
+        "38",
+        "39"
+      ],
+      "owns": [
+        "src/gfx/partners/PartnerPipeline.tsx",
+        "src/gfx/partners/RunChip.tsx",
+        "src/gfx/partners/CodeExcerpt.tsx",
+        "src/gfx/partners/ResultStamp.tsx",
+        "src/gfx/partners/SceneTitle.tsx",
+        "src/dev/DevPartners.tsx",
+        "docs/notes/40.md"
+      ],
+      "body": "GOAL: the parts every partner scene shares, so four people can build four scenes that look like one.\n\nCREATE (stage space, every part takes `frame`)\n- PartnerPipeline: nodes need → Wellknown → forge → local gates → Sandcovery → BoxLite → person. BoxLite hangs under Sandcovery as the fallback path. Props: `active`, `reveal` (nodes shown), `results` (a short chip under a partner node). The three partner nodes are larger than the others and always legible. Readable at 1920 wide and still readable at 960.\n- SceneTitle: partner name in Besley, one line that says when it runs.\n- RunChip: \"Separate run, <date>, not part of the recording\". Every partner result on screen has one in view.\n- CodeExcerpt: paper code well with file path, real line numbers and up to 6 lines, at least 24 px mono, one line may be marked.\n- ResultStamp: agreed (ok), disagreed (bad, hatched), skipped (warn, dashed, says skipped).\n- src/dev/DevPartners.tsx: shows all of them; keep the export names of the dev pattern (`DevPartners`, `DEV_PARTNERS_FRAMES`) for the catalog.\n\nALSO EDITS src/dev/catalog.ts: add the `DevPartners` row.\n\nPartner names are drawn as text in the film's own fonts. No partner logos (docs/bible/02-look.md).",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "02-look",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "41",
+      "title": "Opener: all three partners from the first frame",
+      "size": "M",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/inserts/Open.tsx",
+        "src/config/copy/open.ts",
+        "docs/notes/41.md"
+      ],
+      "body": "GOAL: ten seconds that tell a judge what this is and how the three partners are used, even if they watch nothing else. It takes the place of the old hook and title scenes.\n\nLENGTH: 300 frames.\n\nSCENE RULES (patches 41 to 44)\n- An insert is a stage-space component with `frame` counted from 0 at its own start (not a film frame). The desk, camera and cursor are not involved.\n- Export the named `InsertModule` (see docs/CONTRACTS.md, Cut) from the file you own; it replaces the stub patch 39 made. Fill `overlay` and `cues`.\n- The first frame and the last 8 frames are bare paper, unless your storyboard says otherwise, so the joins with the film segments are clean.\n- Every result, name, count, date and line of code comes from `src/data/partners.ts`. Never type them.\n- Use the parts from patch 40. Do not draw your own pipeline, chip or code block.\n- One caption at a time, 56 px or more, on beats of 15. Each caption stays up at least 60 frames.\n\nTHIS SCENE ONLY: frame 0 is not bare. It already shows the headline and all three partner names, because it is the video's thumbnail and first impression.",
+      "story": "| Frames | Picture | Words |\n| --- | --- | --- |\n| 0 | headline and the three names, fully drawn | \"An agent writes its own tool. Who checks it?\" |\n| 60 - 119 | pipeline draws; Wellknown lights | \"Wellknown looks first, before a tool is built.\" |\n| 120 - 179 | Sandcovery lights; agreed chip | \"Sandcovery runs its tests again.\" |\n| 180 - 239 | BoxLite path lights; took-over chip | \"BoxLite takes over if that cannot run.\" |\n| 240 - 299 | person node lights; wordmark | \"ToolForge, an MCP server. A person decides what gets used.\" |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "42",
+      "title": "Wellknown scene: look before you build",
+      "size": "M",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/inserts/Wellknown.tsx",
+        "src/config/copy/wellknown.ts",
+        "docs/notes/42.md"
+      ],
+      "body": "GOAL: show when Wellknown is called, what it really returned and the line of code that guards the query. It plays right after the shelf says no tool fits.\n\nLENGTH: 300 frames.\n\nSCENE RULES (patches 41 to 44)\n- An insert is a stage-space component with `frame` counted from 0 at its own start (not a film frame). The desk, camera and cursor are not involved.\n- Export the named `InsertModule` (see docs/CONTRACTS.md, Cut) from the file you own; it replaces the stub patch 39 made. Fill `overlay` and `cues`.\n- The first frame and the last 8 frames are bare paper, unless your storyboard says otherwise, so the joins with the film segments are clean.\n- Every result, name, count, date and line of code comes from `src/data/partners.ts`. Never type them.\n- Use the parts from patch 40. Do not draw your own pipeline, chip or code block.\n- One caption at a time, 56 px or more, on beats of 15. Each caption stays up at least 60 frames.",
+      "story": "| Frames | Picture | Words |\n| --- | --- | --- |\n| 0 - 89 | pipeline with Wellknown active; `forge_discover` call with the real query | \"No tool on the shelf. Ask the public index first.\" |\n| 90 - 194 | up to three listing cards with name, kind and what the index last saw; status `ok`; RunChip | \"Real listings from Wellknown.\" |\n| 195 - 299 | code excerpt `code.wellknown` | \"A query that looks like a secret is never sent. Listings are never run.\" |\n\nIf the run returned no listing, show \"index answered: nothing listed\". Do not replace it with another run made to look better.",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "43",
+      "title": "Sandcovery scene: the second opinion",
+      "size": "M",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/inserts/Sandcovery.tsx",
+        "src/config/copy/sandcovery.ts",
+        "docs/notes/43.md"
+      ],
+      "body": "GOAL: show the tool from the recording being tested again in a Sandcovery sandbox. It plays after G6 passes and before the person promotes.\n\nLENGTH: 300 frames.\n\nSCENE RULES (patches 41 to 44)\n- An insert is a stage-space component with `frame` counted from 0 at its own start (not a film frame). The desk, camera and cursor are not involved.\n- Export the named `InsertModule` (see docs/CONTRACTS.md, Cut) from the file you own; it replaces the stub patch 39 made. Fill `overlay` and `cues`.\n- The first frame and the last 8 frames are bare paper, unless your storyboard says otherwise, so the joins with the film segments are clean.\n- Every result, name, count, date and line of code comes from `src/data/partners.ts`. Never type them.\n- Use the parts from patch 40. Do not draw your own pipeline, chip or code block.\n- One caption at a time, 56 px or more, on beats of 15. Each caption stays up at least 60 frames.",
+      "story": "| Frames | Picture | Words |\n| --- | --- | --- |\n| 0 - 89 | pipeline with Sandcovery active; tool name and code hash; \"same code as in the recording\" only when `sameCodeAsRecording` | \"Before a person decides: a second opinion.\" |\n| 90 - 194 | code excerpt `code.sandcovery`; `toolforge corroborate` command | \"A separate sandbox, network denied, or it is refused.\" |\n| 195 - 299 | ResultStamp with the run's own summary; RunChip | \"Evidence for the person. It never changes the status.\" |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "44",
+      "title": "BoxLite scene: the check survives an outage",
+      "size": "S",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/inserts/BoxLite.tsx",
+        "src/config/copy/boxlite.ts",
+        "docs/notes/44.md"
+      ],
+      "body": "GOAL: show the takeover, and the line that stops the backup being used to get a nicer answer.\n\nLENGTH: 240 frames.\n\nSCENE RULES (patches 41 to 44)\n- An insert is a stage-space component with `frame` counted from 0 at its own start (not a film frame). The desk, camera and cursor are not involved.\n- Export the named `InsertModule` (see docs/CONTRACTS.md, Cut) from the file you own; it replaces the stub patch 39 made. Fill `overlay` and `cues`.\n- The first frame and the last 8 frames are bare paper, unless your storyboard says otherwise, so the joins with the film segments are clean.\n- Every result, name, count, date and line of code comes from `src/data/partners.ts`. Never type them.\n- Use the parts from patch 40. Do not draw your own pipeline, chip or code block.\n- One caption at a time, 56 px or more, on beats of 15. Each caption stays up at least 60 frames.",
+      "story": "| Frames | Picture | Words |\n| --- | --- | --- |\n| 0 - 74 | Sandcovery node turns dashed, \"skipped\"; the label \"Simulated outage: Sandcovery made unreachable on purpose\" stays for the whole scene | \"What if the first check cannot run?\" |\n| 75 - 149 | fallback path lights; ResultStamp for BoxLite; RunChip | \"BoxLite Cloud takes over, with no network.\" |\n| 150 - 239 | code excerpt `code.takeover`, the condition marked | \"A disagreement is final. The backup is not a retry.\" |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "45",
+      "title": "Partner rail over the recorded scenes",
+      "size": "S",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/gfx/partners/PartnerRail.tsx",
+        "src/config/rail.ts",
+        "src/config/copy/rail.ts",
+        "docs/notes/45.md"
+      ],
+      "body": "GOAL: partners and human oversight stay in view while the recording plays, without claiming the recording called them.\n\nCREATE\n- PartnerRail: a small bar, bottom left, at most 56 px tall: the three names, the active one marked, and one line of text. It starts with \"Where partners fit\".\n- src/config/rail.ts: rows `{ from, to, active, copyKey }` in SOURCE frames (table below). Words live in src/config/copy/rail.ts.\n\nALSO EDITS src/ToolForgeCut.tsx: draw the rail over film segments only, never over inserts, the architecture or the outro.\n\nIf the rail covers interface text anywhere, move it for that row and note it. Check the clock chip in the reuse scene (bottom right) and the session cards in the attack scenes.",
+      "story": "| Source frames | Active | Line |\n| --- | --- | --- |\n| 600 - 749 | Wellknown | \"Asked only when the shelf has no tool\" |\n| 750 - 1349 | none | \"Local gates first\" |\n| 1350 - 1499 | person | \"Consent: only a person can promote\" |\n| 1500 - 1859 | none | \"Found on the shelf, so no outside search\" |\n| 1860 - 2459 | none | \"A second opinion never replaces the local gates\" |\n| 2460 - 2759 | none | \"Decoys stay local: remote runs with decoys are refused\" |\n| 2760 - 3059 | person | \"Verified is not active until a person says so\" |\n| 3660 - 4079 | person | \"Accountability: each local step is on the ledger\" |",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run honesty",
+        "npm run sheets -- --every 30"
+      ],
+      "note": "",
+      "phase": "partners"
+    },
+    {
+      "id": "46",
+      "title": "Architecture and outro with partners",
+      "size": "M",
+      "needs": [
+        "40"
+      ],
+      "owns": [
+        "src/config/submission.ts",
+        "docs/notes/46.md"
+      ],
+      "body": "GOAL: the last twenty seconds restate the integration and give the judge somewhere to click.\n\nCREATE\n- src/config/submission.ts: `DEMO_URL` (the public demo address, empty string until there is one). Ask the maintainer for it; never guess it. When empty, the outro draws nothing in its place.\n\nALSO EDITS\n- src/gfx/ArchitectureDiagram.tsx and src/gfx/archLayout.ts: an optional `partners` prop adds Wellknown (before the server's forge path), Sandcovery and BoxLite (after the pipeline), with dashed edges, because all three are optional.\n- src/scenes/S8Architecture.tsx and src/config/copy/s8.ts: pass the prop. Words: \"An MCP server any agent can use.\", \"Wellknown, Sandcovery and BoxLite plug in at three points.\", \"Sandboxed by MiniLocker.\", \"A person, never the agent, decides.\"\n- src/scenes/S9Outro.tsx and src/config/copy/s9.ts: add \"Built with Wellknown, Sandcovery and BoxLite\", \"Human and AI: transparency, consent, accountability, oversight\", and \"Try it: <DEMO_URL>, then open Partners\".",
+      "story": "",
+      "refs": [],
+      "bible": [
+        "01-coverage-honesty",
+        "08-partners"
+      ],
+      "checks": [
+        "npm run typecheck",
+        "npm run motion",
+        "npm run honesty"
+      ],
+      "note": "",
+      "phase": "partners"
     }
   ]
 }

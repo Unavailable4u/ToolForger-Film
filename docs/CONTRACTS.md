@@ -11,6 +11,19 @@ What patches may rely on. Names and signatures here must not change without upda
 
 The desk sits inside `Camera`. Overlays sit outside it and do not move with the camera. Scene and part ranges are `SCENES` and `PARTS` in `src/config/timeline.ts`; frames are always absolute film frames.
 
+## Cut
+
+`ToolForgeCut` is the delivered film. `src/config/edit.ts` exports `CUT`, `CUT_TOTAL`, `toOutput(sourceFrame)` (null when the frame is left out), `toSource(outputFrame)`, `segmentAt(outputFrame)` and `CUT_JOINS`. Scenes, scripts, pins and camera keyframes keep SOURCE frames; only the cut, the audio and the captions deal in output frames.
+
+```ts
+interface InsertModule {
+  overlay: React.FC<{ frame: number }>;
+  cues: readonly { cue: string; frame: number }[];
+}
+```
+
+Insert frames count from 0 at the insert's own start. Exports: `OPEN`, `WELLKNOWN`, `SANDCOVERY`, `BOXLITE` from `src/inserts`. Partner data: `partners`, `wellknownRun()`, `sandcoveryRun()`, `boxliteRun()`, `partnerCode(id)`, `runDate(iso)` from `src/data/partners`.
+
 ## Scene module (`src/scenes/types.ts`)
 
 ```ts

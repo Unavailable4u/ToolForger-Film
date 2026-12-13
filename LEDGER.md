@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 43 of 48 done, 0 claimed.
+**Progress:** 43 of 57 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -35,6 +35,7 @@ Patches in the same wave never depend on each other and own different files, so 
 | 30a | [SFX synthesiser](docs/patches/30a.md) | M | 00 | done |  |
 | 32b | [Check stills, motion audit, contact sheets](docs/patches/32b.md) | M | 00 | done |  |
 | 34 | [Honesty audit script](docs/patches/34.md) | S | 00 | done |  |
+| 38 | [Partner evidence from real runs](docs/patches/38.md) | S | 00 | ready |  |
 
 ## Wave 2
 
@@ -64,18 +65,26 @@ Patches in the same wave never depend on each other and own different files, so 
 | 21 | [S1 Title (300-599)](docs/patches/21.md) | S | 01, 07a, 34, 37 | done | builder |
 | 28 | [S8 Architecture (4440-4919)](docs/patches/28.md) | M | 12, 34, 37 | done |  |
 | 29 | [S9 Outro (4920-5099)](docs/patches/29.md) | S | 01, 34, 37 | done |  |
+| 39 | [The cut: slot new scenes between finished ones](docs/patches/39.md) | M | 37 | ready |  |
 
 ## Wave 5
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 16b | [Dashboard state from frame](docs/patches/16b.md) | L | 04, 05a, 05b, 06a, 06b, 15, 37 | done | shaikh-dotcom |
+| 40 | [Partner kit: pipeline, chips, code block](docs/patches/40.md) | M | 38, 39 | blocked |  |
 
 ## Wave 6
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
 | 16c | [ForgeDesk wiring and cursor anchors](docs/patches/16c.md) | M | 16a, 16b, 37 | done | shaikh-dotcom |
+| 41 | [Opener: all three partners from the first frame](docs/patches/41.md) | M | 40 | blocked |  |
+| 42 | [Wellknown scene: look before you build](docs/patches/42.md) | M | 40 | blocked |  |
+| 43 | [Sandcovery scene: the second opinion](docs/patches/43.md) | M | 40 | blocked |  |
+| 44 | [BoxLite scene: the check survives an outage](docs/patches/44.md) | S | 40 | blocked |  |
+| 45 | [Partner rail over the recorded scenes](docs/patches/45.md) | S | 40 | blocked |  |
+| 46 | [Architecture and outro with partners](docs/patches/46.md) | M | 40 | blocked |  |
 
 ## Wave 7
 
@@ -97,14 +106,14 @@ Patches in the same wave never depend on each other and own different files, so 
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 30b | [Cue map and FilmAudio](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a | ready |  |
-| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37 | ready |  |
+| 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | blocked |  |
+| 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | blocked |  |
 
 ## Wave 9
 
 | Patch | Title | Size | Needs | State | Claim |
 | --- | --- | --- | --- | --- | --- |
-| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37 | blocked |  |
+| 35a | [Full QA pass](docs/patches/35a.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30b, 32b, 34, 37, 39, 41, 42, 43, 44, 45, 46 | blocked |  |
 
 ## Wave 10
 

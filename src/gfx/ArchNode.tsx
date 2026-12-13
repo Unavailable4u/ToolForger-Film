@@ -12,7 +12,8 @@ export interface ArchNodeProps {
 export const ArchNode: React.FC<ArchNodeProps> = ({ spec, reveal, dim, focused }) => {
   const human = spec.kind === "human";
   const wall = spec.kind === "sandbox";
-  const border = focused ? theme.accent : human ? theme.warn : wall ? theme.ink2 : theme.rule2;
+  const optional = spec.kind === "partner";
+  const border = focused ? theme.accent : human ? theme.warn : wall ? theme.ink2 : optional ? theme.ink : theme.rule2;
   return (
     <div
       style={{
@@ -28,8 +29,8 @@ export const ArchNode: React.FC<ArchNodeProps> = ({ spec, reveal, dim, focused }
         justifyContent: "center",
         gap: 8,
         borderRadius: 10,
-        borderWidth: wall || human || focused ? 3 : 1.5,
-        borderStyle: human ? "dashed" : "solid",
+        borderWidth: wall || human || optional || focused ? 3 : 1.5,
+        borderStyle: human || optional ? "dashed" : "solid",
         borderColor: border,
         background: human ? theme.warnWash : theme.raised,
         backgroundImage: human ? theme.hatchWarn : undefined,

@@ -1,4 +1,6 @@
-export type ArchKind = "agent" | "service" | "store" | "sandbox" | "human";
+import { PARTNER_NAMES } from "./partners/PartnerPipeline";
+
+export type ArchKind = "agent" | "service" | "store" | "sandbox" | "human" | "partner";
 
 export interface ArchNodeSpec {
   id: string;
@@ -22,6 +24,7 @@ export interface ArchEdgeSpec {
   label?: string;
   labelAt?: ArchPoint;
   human?: boolean;
+  optional?: boolean;
 }
 
 const ROW_A = 265;
@@ -48,8 +51,17 @@ export const ARCH_NODES: readonly ArchNodeSpec[] = [
   { id: "ledger", kind: "store", label: "Ledger files", sub: "hash-chained JSONL", x: 1442, y: at(ROW_B, 120), w: 380, h: 120 },
 ];
 
+const PARTNER_Y = 48;
+const PARTNER_H = 96;
+
+export const PARTNER_NODES: readonly ArchNodeSpec[] = [
+  { id: "wellknown", kind: "partner", label: PARTNER_NAMES.wellknown, sub: "before a new tool", x: 538, y: PARTNER_Y, w: 280, h: PARTNER_H },
+  { id: "sandcovery", kind: "partner", label: PARTNER_NAMES.sandcovery, sub: "second opinion", x: 950, y: PARTNER_Y, w: 330, h: PARTNER_H },
+  { id: "boxlite", kind: "partner", label: PARTNER_NAMES.boxlite, sub: "fallback", x: 1442, y: PARTNER_Y, w: 380, h: PARTNER_H },
+];
+
 const node = (id: string): ArchNodeSpec => {
-  const n = ARCH_NODES.find((v) => v.id === id);
+  const n = [...ARCH_NODES, ...PARTNER_NODES].find((v) => v.id === id);
   if (!n) throw new Error(`unknown architecture node ${id}`);
   return n;
 };
@@ -90,6 +102,12 @@ export const ARCH_EDGES: readonly ArchEdgeSpec[] = [
   },
   { id: "operator-registry", from: "operator", to: "registry", pts: [left("operator"), right("registry")], human: true },
   { id: "operator-ledger", from: "operator", to: "ledger", pts: [right("operator"), left("ledger")], human: true },
+];
+
+export const PARTNER_EDGES: readonly ArchEdgeSpec[] = [
+  { id: "server-wellknown", from: "server", to: "wellknown", pts: [top("server"), bottom("wellknown")], optional: true },
+  { id: "pipeline-sandcovery", from: "pipeline", to: "sandcovery", pts: [top("pipeline"), bottom("sandcovery")], optional: true },
+  { id: "sandcovery-boxlite", from: "sandcovery", to: "boxlite", pts: [right("sandcovery"), left("boxlite")], optional: true },
 ];
 
 export const ARCH_NODE_IDS: readonly string[] = ARCH_NODES.map((n) => n.id);

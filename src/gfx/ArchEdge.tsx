@@ -32,6 +32,7 @@ function pointAt(pts: readonly ArchPoint[], segs: readonly number[], d: number):
 }
 
 export const ArchEdge: React.FC<ArchEdgeProps> = ({ spec, frame, reveal, dim, index, lit }) => {
+  const dashed = spec.human === true || spec.optional === true;
   const color = spec.human ? theme.warn : lit ? theme.accentInk : theme.ink2;
   const pts = spec.pts;
   const segs = lengths(pts);
@@ -57,10 +58,10 @@ export const ArchEdge: React.FC<ArchEdgeProps> = ({ spec, frame, reveal, dim, in
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
-        pathLength={spec.human ? undefined : 1}
-        strokeDasharray={spec.human ? "10 8" : 1}
-        strokeDashoffset={spec.human ? undefined : 1 - reveal}
-        opacity={spec.human ? reveal : 1}
+        pathLength={dashed ? undefined : 1}
+        strokeDasharray={dashed ? "10 8" : 1}
+        strokeDashoffset={dashed ? undefined : 1 - reveal}
+        opacity={dashed ? reveal : 1}
       />
       <path
         d={head}

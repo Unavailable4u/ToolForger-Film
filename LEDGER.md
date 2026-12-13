@@ -2,7 +2,7 @@
 
 This file is generated. Change it with `npm run ledger -- claim|release|done <id>`, never by hand.
 
-**Progress:** 57 of 69 done, 0 claimed.
+**Progress:** 62 of 69 done, 0 claimed.
 
 ## Parallel and ordered
 
@@ -109,11 +109,11 @@ Patches in the same wave never depend on each other and own different files, so 
 | --- | --- | --- | --- | --- | --- |
 | 30b | [Cue map and FilmAudio for the cut](docs/patches/30b.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 30a, 39, 41, 42, 43, 44 | done |  |
 | 33 | [Submission assets](docs/patches/33.md) | M | 20, 21, 22a, 22b, 22c, 23, 24a, 24b, 24c, 24d, 25, 26, 27, 28, 29, 32a, 37, 39, 41, 42, 43, 44, 46 | done |  |
-| 51 | [Slide 1: Title](docs/patches/51.md) | S | 50, 40 | ready |  |
-| 52 | [Slide 2: The problem](docs/patches/52.md) | S | 50 | ready |  |
-| 53 | [Slide 3: The idea, six gates on screen](docs/patches/53.md) | M | 50 | ready |  |
-| 54 | [Slide 4: Where the three partners fit](docs/patches/54.md) | S | 50, 40 | ready |  |
-| 55 | [Slide 5: Wellknown, look before you build](docs/patches/55.md) | M | 50, 42 | ready |  |
+| 51 | [Slide 1: Title](docs/patches/51.md) | S | 50, 40 | done |  |
+| 52 | [Slide 2: The problem](docs/patches/52.md) | S | 50 | done |  |
+| 53 | [Slide 3: The idea, six gates on screen](docs/patches/53.md) | M | 50 | done |  |
+| 54 | [Slide 4: Where the three partners fit](docs/patches/54.md) | S | 50, 40 | done |  |
+| 55 | [Slide 5: Wellknown, look before you build](docs/patches/55.md) | M | 50, 42 | done |  |
 | 56 | [Slide 6: Sandcovery, a second opinion](docs/patches/56.md) | M | 50, 43 | ready |  |
 | 57 | [Slide 7: BoxLite, the backup is not a retry](docs/patches/57.md) | M | 50, 44 | ready |  |
 | 58 | [Slide 8: A person decides, and the record shows it](docs/patches/58.md) | M | 50 | ready |  |
